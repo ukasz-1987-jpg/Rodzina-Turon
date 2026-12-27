@@ -1,0 +1,3486 @@
+/* ============================= */
+/* PODSTAWOWE USTAWIENIA          */
+/* ============================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f3f1eb;
+    color: #263442;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+
+/* ============================= */
+/* GÓRNY PASEK                    */
+/* ============================= */
+
+.topbar {
+    height: 90px;
+    background: #203348;
+    color: white;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 30px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo-icon {
+    font-size: 42px;
+}
+
+.logo h1 {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-size: 29px;
+}
+
+.logo p {
+    margin: 5px 0 0;
+    color: #c7d1dc;
+}
+
+.topbar-right {
+    display: flex;
+    gap: 15px;
+}
+
+.topbar-right input {
+    width: 320px;
+    padding: 11px 15px;
+    border-radius: 8px;
+    border: none;
+}
+
+.topbar-right button {
+    border: none;
+    background: transparent;
+    color: white;
+    font-size: 24px;
+}
+
+
+/* ============================= */
+/* GŁÓWNY UKŁAD                   */
+/* ============================= */
+
+.app-container {
+    display: flex;
+    height: calc(100vh - 90px);
+    min-height: 500px;
+}
+
+
+/* ============================= */
+/* MENU BOCZNE                    */
+/* ============================= */
+
+.sidebar {
+    width: 245px;
+    flex-shrink: 0;
+
+    background: #192c40;
+    color: white;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    padding: 20px 12px;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.menu-item {
+    width: 100%;
+    text-align: left;
+
+    padding: 14px 15px;
+
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+
+    color: #e5edf5;
+    font-size: 15px;
+}
+
+.menu-item:hover {
+    background: #304a64;
+}
+
+.menu-item.active {
+    background: #3a5877;
+    color: white;
+}
+
+.sidebar-footer {
+    border-top: 1px solid #526579;
+    padding: 15px;
+    font-size: 13px;
+    color: #cbd6e0;
+}
+
+
+/* ============================= */
+/* GŁÓWNA ZAWARTOŚĆ               */
+/* ============================= */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 22px;
+    overflow: auto;
+}
+
+.page-section {
+    display: none;
+}
+
+.page-section.active {
+    display: block;
+}
+
+.section-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+
+    margin-bottom: 20px;
+}
+
+.section-toolbar h2 {
+    margin: 0;
+    font-size: 23px;
+}
+
+.tree-controls {
+    display: flex;
+    gap: 8px;
+}
+
+.tree-controls select,
+.tree-controls button {
+    padding: 9px 12px;
+    border: 1px solid #ccd3da;
+    background: white;
+    border-radius: 7px;
+}
+
+
+/* ============================= */
+/* DRZEWO GENEALOGICZNE           */
+/* ============================= */
+
+.tree-layout {
+    display: flex;
+    gap: 18px;
+    align-items: stretch;
+}
+.tree-workspace {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    background: #faf9f6;
+    border: 1px solid #dedbd3;
+    border-radius: 12px;
+    overflow: auto;
+}
+
+.tree-canvas {
+    position: relative;
+    width: 1600px;
+    height: 1000px;
+    padding: 0;
+    display: block;
+    transform-origin: top left;
+}
+
+.tree-generation {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 70px;
+}
+
+/* ============================= */
+/* KARTY OSÓB                     */
+/* ============================= */
+
+.person-card {
+    width: 210px;
+    min-height: 95px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: #eaf3fb;
+    border: 1px solid #9abbd7;
+    border-radius: 10px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.06);
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.person-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 14px rgba(0,0,0,0.12);
+}
+
+.person-card.selected {
+    border: 3px solid #1976c9;
+}
+
+.person-card.female {
+    background: #faedf2;
+    border-color: #dbb2c2;
+}
+
+.person-avatar {
+    width: 55px;
+    height: 65px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #c9bba5;
+    border-radius: 7px;
+    color: #514536;
+    font-family: Georgia, serif;
+    font-size: 20px;
+}
+
+.person-card strong {
+    font-family: Georgia, serif;
+    font-size: 15px;
+}
+
+.person-card p {
+    margin: 5px 0;
+    font-size: 12px;
+}
+
+.person-card small {
+    color: #65717d;
+}
+
+
+/* ============================= */
+/* PANEL SZCZEGÓŁÓW               */
+/* ============================= */
+
+.person-details {
+    width: 350px;
+    flex-shrink: 0;
+
+    background: white;
+    border: 1px solid #dedbd3;
+    border-radius: 12px;
+
+    overflow: hidden;
+}
+
+.person-header {
+    text-align: center;
+    padding: 25px 20px;
+    background: #f8f7f3;
+}
+
+.person-photo {
+    width: 90px;
+    height: 105px;
+    margin: 0 auto 15px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #c9bba5;
+    border-radius: 8px;
+
+    font-family: Georgia, serif;
+    font-size: 30px;
+}
+
+.person-header h2 {
+    font-family: Georgia, serif;
+    margin: 8px 0;
+}
+
+.person-header p {
+    margin: 6px;
+    color: #697581;
+}
+
+.primary-button {
+    margin-top: 15px;
+    padding: 10px 18px;
+
+    background: #2e638d;
+    border: none;
+    border-radius: 7px;
+
+    color: white;
+}
+
+.primary-button:hover {
+    background: #204e73;
+}
+
+
+/* ============================= */
+/* ZAKŁADKI SZCZEGÓŁÓW            */
+/* ============================= */
+
+.details-tabs {
+    display: flex;
+    overflow-x: auto;
+    border-bottom: 1px solid #ddd;
+}
+
+.detail-tab {
+    padding: 14px 12px;
+    border: none;
+    background: white;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+.detail-tab.active {
+    color: #1767a6;
+    border-bottom: 3px solid #1767a6;
+    font-weight: bold;
+}
+
+.details-content {
+    padding: 20px;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.tab-content h3 {
+    font-size: 16px;
+    margin-top: 0;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+
+    font-size: 13px;
+}
+
+.info-row span {
+    color: #77818a;
+}
+
+textarea {
+    width: 100%;
+    min-height: 150px;
+    padding: 12px;
+
+    border: 1px solid #ccd3da;
+    border-radius: 8px;
+
+    resize: vertical;
+}
+
+
+/* ============================= */
+/* MNIEJSZE EKRANY                */
+/* ============================= */
+
+@media (max-width: 1100px) {
+
+    .tree-layout {
+        flex-direction: column;
+    }
+
+    .person-details {
+        width: 100%;
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .topbar {
+        padding: 10px;
+    }
+
+    .logo h1 {
+        font-size: 20px;
+    }
+
+    .topbar-right input {
+        width: 150px;
+    }
+
+    .sidebar {
+        width: 70px;
+        overflow: hidden;
+    }
+
+    .menu-item {
+        font-size: 11px;
+        padding: 12px 5px;
+    }
+
+    .main-content {
+        padding: 12px;
+    }
+	#openDatabaseBtn:hover {
+		background: #4c7196;
+	}
+
+	#databaseStatus {
+		color: #d4e2ef;
+		font-size: 12px;
+		align-self: center;
+	}
+}
+#documentFormContainer {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    border: 1px solid #ddd;
+    max-width: 650px;
+}
+
+#documentFormContainer[hidden] {
+    display: none;
+}
+
+#documentForm {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#documentForm input,
+#documentForm select,
+#documentForm textarea {
+    padding: 10px;
+    border: 1px solid #ccd3da;
+    border-radius: 7px;
+}
+
+#documentForm label {
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+.document-item {
+    background: white;
+    border: 1px solid #ddd;
+    padding: 18px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+}
+
+.document-item button {
+    padding: 8px 14px;
+    background: #2e638d;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+/* ===================================== */
+/* MIEJSCA I MAPY HISTORYCZNE             */
+/* ===================================== */
+
+#placeFormContainer {
+
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    border: 1px solid #ddd;
+    max-width: 650px;
+}
+
+#placeFormContainer[hidden] {
+    display: none;
+}
+
+#placeForm {
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#placeForm label {
+
+    font-weight: 600;
+    margin-top: 8px;
+    font-size: 13px;
+}
+
+#placeForm input,
+#placeForm textarea {
+
+    padding: 10px;
+    border: 1px solid #ccd3da;
+    border-radius: 7px;
+    font-family: inherit;
+}
+
+#placeForm textarea {
+
+    min-height: 120px;
+    resize: vertical;
+}
+
+.place-form-buttons {
+
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.place-form-buttons button {
+
+    padding: 10px 18px;
+    border-radius: 7px;
+    border: 1px solid #ccd3da;
+    cursor: pointer;
+}
+
+/* ===================================== */
+/* LISTA MIEJSC                           */
+/* ===================================== */
+
+.place-item {
+
+    background: white;
+    border: 1px solid #ddd;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+.place-item h3 {
+    margin-top: 0;
+    font-family: Georgia, serif;
+    color: #263442;
+}
+.place-item p {
+
+    font-size: 13px;
+    color: #65717d;
+    line-height: 1.6;
+}
+
+.place-item button {
+    padding: 9px 15px;
+    background: #2e638d;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.place-item button:hover {
+    background: #204e73;
+
+}
+/* ===================================== */
+/* DRZEWO GENEALOGICZNE                   */
+/* ===================================== */
+
+.tree-connections {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+#treePersons {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+}
+
+.tree-person {
+    position: absolute;
+    width: 220px;
+    min-height: 90px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: #eaf3fb;
+    border: 1px solid #9abbd7;
+    border-radius: 10px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+    cursor: pointer;
+}
+
+.tree-person.female {
+    background: #faedf2;
+    border-color: #dbb2c2;
+}
+
+.tree-person.selected {
+    border: 3px solid #1976c9;
+}
+
+.tree-person:hover {
+    box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+}
+
+.tree-person .person-avatar {
+    width: 55px;
+    height: 65px;
+    flex-shrink: 0;
+    background: #c9bba5;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, serif;
+    font-size: 20px;
+}
+
+.tree-person strong {
+    font-family: Georgia, serif;
+    font-size: 15px;
+}
+
+.tree-person p {
+    margin: 5px 0;
+    font-size: 12px;
+}
+
+.tree-person small {
+    color: #65717d;
+}
+
+.tree-line {
+    fill: none;
+    stroke: #8295a7;
+    stroke-width: 2;
+}
+
+.tree-line.father {
+    stroke: #648fb5;
+}
+
+.tree-line.mother {
+    stroke: #c58ba7;
+}
+/* ===================================== */
+/* FORMULARZ OSOBY                        */
+/* ===================================== */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 35, 50, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.modal-overlay[hidden] {
+    display: none;
+}
+
+.modal-window {
+    background: white;
+    width: 750px;
+    max-width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 14px;
+    padding: 25px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-family: Georgia, serif;
+}
+
+.modal-header button {
+    background: none;
+    border: none;
+    font-size: 22px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+#personForm label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+#personForm input,
+#personForm select,
+#personForm textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccd3da;
+    border-radius: 7px;
+}
+
+#personForm h3 {
+    margin-top: 25px;
+    font-size: 16px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.modal-actions button {
+    padding: 10px 18px;
+    border-radius: 7px;
+}
+
+.danger-button {
+    background: #b42318;
+    color: white;
+    border: none;
+    margin-right: auto;
+}
+
+@media (max-width: 600px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    .modal-actions {
+        flex-wrap: wrap;
+    }
+}
+#openDatabaseBtn {
+    background: #3a5877;
+    color: white;
+    border: 1px solid #71869b;
+    border-radius: 7px;
+    padding: 10px 16px;
+    font-size: 13px;
+}
+
+#openDatabaseBtn:hover {
+    background: #4c7196;
+}
+
+#databaseStatus {
+    color: #d4e2ef;
+    font-size: 12px;
+    align-self: center;
+}
+.modal-overlay[hidden] {
+    display: none !important;
+}
+
+#documentFormContainer[hidden],
+#placeFormContainer[hidden] {
+    display: none !important;
+}
+/* =====================================
+   NAWIGACJA DRZEWA MYSZKĄ
+===================================== */
+.tree-workspace {
+    overscroll-behavior: contain;
+}
+/* =====================================
+   RESET WIDOKU DRZEWA
+===================================== */
+#resetTreeView {
+    background: #e8edf2;
+    border: 1px solid #b9c6d2;
+    color: #203348;
+    border-radius: 7px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+#resetTreeView:hover {
+    background: #d6e2ed;
+}
+/* =====================================
+   PRZYCISKI STEROWANIA DRZEWEM
+===================================== */
+.tree-floating-controls {
+    position: sticky;
+    top: 10px;
+    left: 100%;
+    width: max-content;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    margin-right: 10px;
+    margin-bottom: -46px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid #dedbd3;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    z-index: 100;
+}
+.tree-floating-controls button {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    border: 1px solid #ccd3da;
+    border-radius: 5px;
+    color: #203348;
+    font-size: 17px;
+    cursor: pointer;
+}
+.tree-floating-controls button:hover {
+    background: #e8edf2;
+}
+/* Reset ma taki sam rozmiar jak pozostałe */
+.tree-floating-controls #resetTreeView {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    font-size: 20px;
+    font-weight: normal;
+    white-space: nowrap;
+}
+/* =====================================
+   STRZAŁKI NA KARTACH GENEALOGICZNYCH
+===================================== */
+
+.tree-expand-btn {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    border: 1px solid #b9cbdc;
+    border-radius: 50%;
+    color: #2874a6;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 10;
+}
+.tree-expand-btn:hover {
+    background: #dceaf5;
+}
+/* RODZICE */
+.tree-expand-parents {
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+}
+
+/* RODZEŃSTWO */
+.tree-expand-siblings {
+    right: -15px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+/* =====================================
+   DYNAMICZNY WIDOK DRZEWA
+===================================== */
+
+.tree-workspace {
+    overflow: auto;
+    scroll-behavior: auto;
+}
+
+.tree-canvas {
+    position: relative;
+    transform-origin: top left;
+}
+
+.tree-person {
+    width: 220px;
+    min-height: 96px;
+    box-sizing: border-box;
+}
+/* =====================================
+   PRZYCISKI ZOOM NA GÓRNYM PASKU
+===================================== */
+
+.tree-toolbar-zoom {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    margin-right: 20px;
+}
+
+.tree-toolbar-zoom button {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    border: 1px solid #ccd3da;
+    border-radius: 7px;
+    color: #203348;
+    font-size: 19px;
+    cursor: pointer;
+}
+
+.tree-toolbar-zoom button:hover {
+    background: #e8edf2;
+}
+
+.tree-toolbar-zoom #resetTreeView {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    font-size: 22px;
+}
+/* =====================================
+   MNIEJSZE KAFELKI RODZEŃSTWA
+===================================== */
+
+.tree-person.tree-person-sibling {
+    width: 180px;
+    min-height: 76px;
+    padding: 8px 10px;
+    gap: 8px;
+    background: #e8f0e8;
+    border: 1px solid #a9c3ad;
+    border-radius: 9px;
+}
+
+/* Awatar rodzeństwa */
+.tree-person-sibling .person-avatar {
+    width: 42px;
+    height: 50px;
+    font-size: 16px;
+}
+
+/* Imię i nazwisko */
+.tree-person-sibling strong {
+    font-size: 13px;
+}
+
+/* Daty */
+.tree-person-sibling p {
+    font-size: 11px;
+    margin: 3px 0;
+}
+
+/* Miejscowość */
+.tree-person-sibling small {
+    font-size: 10px;
+}
+
+/* Zaznaczenie osoby */
+.tree-person-sibling.selected {
+    border: 2px solid #397a50;
+}
+
+/* Delikatne podświetlenie */
+.tree-person-sibling:hover {
+    background: #dcebdc;
+}
+/* =====================================
+   LISTA OSÓB
+===================================== */
+
+.people-search {
+    margin-bottom: 20px;
+}
+
+.people-search input {
+    width: 100%;
+    max-width: 450px;
+    padding: 12px;
+    border: 1px solid #ccd3da;
+    border-radius: 8px;
+}
+
+.people-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.people-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    padding: 15px;
+    background: white;
+    border: 1px solid #dedbd3;
+    border-radius: 10px;
+}
+
+.people-row-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.people-row-info small {
+    color: #65717d;
+}
+
+.people-row-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.people-row-actions button {
+    padding: 8px 12px;
+    border: 1px solid #ccd3da;
+    border-radius: 7px;
+    background: #f8fafc;
+}
+
+/* =====================================
+   ZDJĘCIA OSOBY
+===================================== */
+
+.person-photo-editor {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+.profile-photo-editor,
+.additional-photos-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#profilePhotoPreview {
+    width: 130px;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+#profilePhotoPlaceholder {
+    width: 130px;
+    height: 160px;
+    background: #e8edf2;
+    border-radius: 10px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px;
+}
+
+#profilePhotoPlaceholder[hidden],
+#profilePhotoPreview[hidden] {
+    display: none;
+}
+
+.person-photos-gallery {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(100px, 1fr)
+    );
+    gap: 12px;
+}
+
+.person-gallery-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.person-gallery-item img {
+    width: 100%;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.person-gallery-item button {
+    padding: 6px;
+    border: 1px solid #ccd3da;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.tree-person .person-avatar img,
+.person-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+}
+
+@media (max-width: 700px) {
+    .person-photo-editor {
+        grid-template-columns: 1fr;
+    }
+
+    .people-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+/* =====================================
+   ARCHIWUM DOKUMENTÓW
+===================================== */
+
+.archive-toolbar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.archive-toolbar button {
+    padding: 10px 15px;
+    border-radius: 7px;
+    border: 1px solid #ccd3da;
+}
+
+.archive-navigation {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.archive-navigation button {
+    padding: 7px 10px;
+    background: white;
+    border: 1px solid #ccd3da;
+    border-radius: 6px;
+}
+
+.archive-breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+}
+
+.archive-search {
+    margin-bottom: 20px;
+}
+
+.archive-search input {
+    width: 100%;
+    max-width: 400px;
+    padding: 10px;
+    border: 1px solid #ccd3da;
+    border-radius: 7px;
+}
+
+.archive-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fill, minmax(180px, 1fr));
+    gap: 15px;
+    align-items: start;
+}
+
+.archive-tile {
+    min-width: 0;
+    min-height: 180px;
+    padding: 15px;
+
+    background: white;
+    border: 1px solid #dedbd3;
+    border-radius: 12px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+}
+
+.archive-tile:hover {
+    border-color: #8aaccb;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.09);
+}
+
+.archive-icon {
+    font-size: 34px;
+}
+
+.archive-tile strong {
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+
+.archive-tile small {
+    color: #65717d;
+}
+
+.archive-tile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+}
+
+.archive-tile-actions button {
+    padding: 6px 9px;
+    background: #f1f5f9;
+    border: 1px solid #ccd3da;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.archive-tile-actions button:hover {
+    background: #dceaf5;
+}
+
+/* FORMULARZ FOLDERU */
+
+#folderFormContainer {
+    max-width: 500px;
+    margin-bottom: 20px;
+    padding: 20px;
+
+    background: white;
+    border: 1px solid #dedbd3;
+    border-radius: 10px;
+}
+
+#folderFormContainer[hidden] {
+    display: none;
+}
+
+#folderForm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#folderName {
+    padding: 10px;
+    border: 1px solid #ccd3da;
+    border-radius: 7px;
+}
+
+.folder-form-actions {
+    display: flex;
+    gap: 10px;
+}
+/* =====================================
+   OKNO PRZENOSZENIA DOKUMENTU
+===================================== */
+
+.archive-move-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 35, 50, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 20px;
+}
+
+.archive-move-dialog {
+    width: 450px;
+    max-width: 100%;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+}
+
+.archive-move-dialog h3 {
+    margin-top: 0;
+}
+
+.archive-move-dialog select {
+    width: 100%;
+    padding: 12px;
+    margin: 15px 0;
+    border: 1px solid #ccd3da;
+    border-radius: 7px;
+}
+
+.archive-move-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.archive-move-actions button {
+    padding: 10px 15px;
+    border-radius: 7px;
+    border: 1px solid #ccd3da;
+}
+/* =====================================
+   ARCHIWUM FOTOGRAFII
+===================================== */
+
+#photoFolderFormContainer,
+#photoFormContainer {
+    max-width: 650px;
+    margin-bottom: 20px;
+    padding: 20px;
+    background: white;
+    border: 1px solid #dedbd3;
+    border-radius: 10px;
+}
+
+#photoFolderFormContainer[hidden],
+#photoFormContainer[hidden] {
+    display: none !important;
+}
+
+#photoFolderForm,
+#photoArchiveForm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#photoFolderForm input,
+#photoArchiveForm input,
+#photoArchiveForm textarea {
+    padding: 10px;
+    border: 1px solid #ccd3da;
+    border-radius: 7px;
+}
+
+#photoArchiveForm label,
+#photoFolderForm label {
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.photo-archive-tile {
+    min-height: 240px;
+}
+
+.photo-archive-thumbnail {
+    width: 100%;
+    height: 145px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #e8edf2;
+}
+
+.photo-archive-tile strong {
+    font-size: 14px;
+}
+
+.photo-archive-tile small {
+    color: #65717d;
+}
+
+#photoArchiveList .archive-folder {
+    cursor: default;
+}
+/* =====================================
+   MIEJSCA - UKŁAD DWÓCH OBSZARÓW
+===================================== */
+
+.maps-layout {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.maps-archive,
+.maps-workshop {
+    background: white;
+    border: 1px solid #dedbd3;
+    border-radius: 12px;
+    padding: 18px;
+    min-width: 0;
+}
+
+.maps-archive h3,
+.maps-workshop h3 {
+    margin-top: 0;
+}
+
+.maps-archive .archive-toolbar {
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.maps-archive .archive-grid {
+    grid-template-columns:
+        repeat(auto-fill, minmax(145px, 1fr));
+}
+
+#mapFolderFormContainer {
+    background: #f8fafc;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+#mapFolderFormContainer[hidden] {
+    display: none;
+}
+
+#mapFolderForm {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#mapFolderForm input {
+    padding: 10px;
+    border: 1px solid #ccd3da;
+    border-radius: 7px;
+}
+
+#historicalMap {
+    width: 100%;
+    height: 570px;
+    border: 1px solid #ccd3da;
+    border-radius: 10px;
+    z-index: 1;
+}
+
+.map-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 12px;
+}
+
+.map-tools button {
+    padding: 8px 10px;
+    border: 1px solid #ccd3da;
+    background: #f8fafc;
+    border-radius: 7px;
+}
+
+.map-tools button.active {
+    background: #2e638d;
+    color: white;
+}
+
+.map-overlay-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.map-overlay-controls input {
+    flex: 1;
+    min-width: 120px;
+}
+
+#activeMapName {
+    color: #65717d;
+    font-size: 13px;
+}
+
+@media (max-width: 1200px) {
+    .maps-layout {
+        grid-template-columns: 1fr;
+    }
+}
+.historical-map-editor {
+    margin-top: 15px;
+    padding: 15px;
+    background: #f8fafc;
+    border: 1px solid #ccd3da;
+    border-radius: 10px;
+}
+
+.map-editor-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.map-editor-buttons button {
+    padding: 9px 14px;
+    background: white;
+    border: 1px solid #ccd3da;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.map-editor-buttons button:hover {
+    background: #dceaf5;
+}
+
+#mapOpacity {
+    width: 100%;
+    cursor: pointer;
+}
+/* =====================================
+   CELOWNIK PODCZAS RYSOWANIA
+===================================== */
+
+#historicalMap.drawing-mode,
+#historicalMap.drawing-mode .leaflet-container,
+#historicalMap.drawing-mode .leaflet-grab,
+#historicalMap.drawing-mode .leaflet-interactive {
+    cursor: crosshair !important;
+}
+/* =====================================
+   NOWOCZESNE PRZYCISKI DRZEWA
+===================================== */
+
+.tree-expand-btn {
+    width: 30px;
+    height: 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #ffffff;
+    border: 1px solid #c5d6e5;
+    border-radius: 50%;
+
+    color: #2e638d;
+    font-size: 20px;
+    font-weight: 700;
+
+    box-shadow:
+        0 2px 5px rgba(0, 0, 0, 0.12),
+        0 0 0 3px rgba(255, 255, 255, 0.7);
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        box-shadow 0.2s ease,
+        color 0.2s ease;
+
+    z-index: 10;
+}
+
+/* Efekt po najechaniu */
+
+.tree-expand-btn:hover {
+    background: #2e638d;
+    border-color: #2e638d;
+    color: white;
+
+    box-shadow:
+        0 3px 10px rgba(46, 99, 141, 0.35),
+        0 0 0 4px rgba(46, 99, 141, 0.12);
+}
+
+/* Efekt kliknięcia */
+
+.tree-expand-btn:active {
+    background: #204e73;
+}
+
+/* Przycisk rozwijania rodziców */
+
+.tree-expand-parents {
+    top: -16px;
+    left: 50%;
+    right: auto;
+
+    transform: translateX(-50%);
+}
+
+/* Przycisk rozwijania rodzeństwa */
+
+.tree-expand-siblings {
+    right: -16px;
+    top: 50%;
+
+    transform: translateY(-50%);
+}
+
+/* Delikatne wyróżnienie przycisku rodzeństwa */
+
+.tree-expand-siblings {
+    background: #f0f7ff;
+    color: #2874a6;
+}
+
+/* Obsługa klawiatury */
+
+.tree-expand-btn:focus-visible {
+    outline: 3px solid #1976c9;
+    outline-offset: 3px;
+}
+/* =====================================
+   WYBÓR MAPY BAZOWEJ
+===================================== */
+
+.map-base-selector {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding: 12px 15px;
+    background: #f8fafc;
+    border: 1px solid #ccd3da;
+    border-radius: 8px;
+}
+
+.map-base-selector label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #203348;
+}
+
+.map-base-selector select {
+    min-width: 220px;
+    max-width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #ccd3da;
+    border-radius: 7px;
+    background: white;
+    color: #203348;
+    cursor: pointer;
+}
+
+.map-base-selector select:focus {
+    outline: 2px solid #2e638d;
+    outline-offset: 2px;
+}
+/* =====================================
+   EDYCJA MAPY HISTORYCZNEJ
+===================================== */
+
+.map-edit-button {
+    padding: 8px 12px;
+    border: 1px solid #ccd3da;
+    border-radius: 7px;
+    background: #f8fafc;
+    color: #203348;
+    cursor: pointer;
+}
+
+.map-edit-button.active {
+    background: #2e638d;
+    border-color: #2e638d;
+    color: white;
+}
+
+#historicalMap.historical-edit-mode {
+    cursor: move;
+}
+
+#historicalMap.historical-edit-mode
+.leaflet-image-layer {
+    cursor: move !important;
+}
+/* =====================================
+   UCHWYTY SKALOWANIA MAPY
+===================================== */
+
+.historical-resize-handle {
+    background: transparent;
+    border: none;
+}
+
+.resize-square {
+    width: 14px;
+    height: 14px;
+    background: white;
+    border: 2px solid #1976d2;
+    border-radius: 3px;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.3);
+    cursor: nwse-resize;
+}
+/* =====================================
+   ZAKŁADKI ARCHIWUM / PRACOWNIA MAP
+===================================== */
+
+.maps-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 0;
+    border-bottom: 2px solid #ccd3da;
+}
+
+.maps-tab {
+    padding: 14px 24px;
+    border: 1px solid #ccd3da;
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    background: #e8edf2;
+    color: #203348;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.maps-tab:hover {
+    background: #dce6ef;
+}
+
+.maps-tab.active {
+    background: white;
+    color: #1767a6;
+    border-bottom: 3px solid #1767a6;
+}
+
+/* Zamiast dwóch kolumn jedna */
+
+.maps-layout {
+    display: block;
+}
+
+/* Ukrywanie nieaktywnych paneli */
+
+.maps-archive,
+.maps-workshop {
+    display: none;
+    width: 100%;
+}
+
+/* Wyświetlanie aktywnego panelu */
+
+.maps-archive.active,
+.maps-workshop.active {
+    display: block;
+}
+
+/* Dopasowanie mapy */
+
+#historicalMap {
+    width: 100%;
+    height: 650px;
+}
+
+/* =====================================
+   KOMPAKTOWE PRZYCISKI PRACOWNI MAP
+===================================== */
+
+.map-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.map-tools button {
+    height: 36px;
+    min-height: 36px;
+    padding: 5px 10px;
+    font-size: 13px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+/* Wybór mapy bazowej */
+
+.map-base-selector {
+    height: 36px;
+    padding: 0;
+    margin-left: auto;
+    border: none;
+    background: transparent;
+}
+
+.map-base-selector select {
+    height: 36px;
+    width: 150px;
+    min-width: 150px;
+    padding: 5px 8px;
+    font-size: 13px;
+}
+/* ===== KRONIKA HISTORYCZNA ===== */
+
+.kronika {
+    background: #eee2c6;
+    color: #302719;
+    padding: 30px;
+    font-family: Georgia, "Times New Roman", serif;
+    border: 1px solid #b7a47e;
+    max-width: 1100px;
+    margin: 20px auto;
+    box-shadow: 0 5px 20px #0002;
+}
+
+.kronika-naglowek {
+    text-align: center;
+    border-bottom: 5px double #493a28;
+    padding-bottom: 20px;
+    margin-bottom: 25px;
+}
+
+.kronika-naglowek h1 {
+    font-size: 46px;
+    margin: 10px 0;
+    letter-spacing: 3px;
+}
+
+.kronika-naglowek h2 {
+    font-size: 30px;
+    margin: 10px 0;
+}
+
+.kronika-podtytul {
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.kronika-artykul {
+    padding: 20px 0;
+    border-bottom: 1px solid #a89878;
+}
+
+.kronika-artykul h3 {
+    font-size: 27px;
+    margin-bottom: 15px;
+}
+
+.kronika-tresc {
+    font-size: 17px;
+    line-height: 1.8;
+    text-align: justify;
+    white-space: pre-wrap;
+}
+
+.kronika-przyciski {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+
+.kronika-przyciski button {
+    background: #59442e;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 16px;
+    cursor: pointer;
+}
+
+.kronika-przyciski button:hover {
+    background: #806344;
+}
+
+.kronika-edytor {
+    background: #f8f0de;
+    border: 1px solid #b7a47e;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.kronika-edytor input,
+.kronika-edytor textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 10px 0;
+    padding: 12px;
+    border: 1px solid #aa9878;
+    font-family: Georgia, serif;
+    font-size: 16px;
+}
+
+.kronika-edytor textarea {
+    min-height: 220px;
+    resize: vertical;
+}
+
+@media (max-width: 700px) {
+    .kronika {
+        padding: 15px;
+    }
+
+    .kronika-naglowek h1 {
+        font-size: 30px;
+    }
+}
+/* ===== ROZBUDOWANY EDYTOR KRONIKI ===== */
+
+.kronika-edytor label {
+    display: block;
+    margin-top: 14px;
+    font-weight: bold;
+}
+
+.kronika-edytor select {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    background: #fffaf0;
+    border: 1px solid #aa9878;
+    font-family: Georgia, serif;
+}
+
+.kronika-zdjecie {
+    margin: 18px 0;
+    max-width: 100%;
+}
+
+.kronika-zdjecie img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 4px solid #e0d0aa;
+    box-shadow: 0 3px 8px #0002;
+}
+
+.kronika-zdjecie figcaption {
+    margin-top: 8px;
+    font-size: 13px;
+    font-style: italic;
+    text-align: center;
+}
+
+.kronika-zdjecie.left {
+    margin-left: 0;
+    margin-right: auto;
+}
+
+.kronika-zdjecie.center {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.kronika-zdjecie.right {
+    margin-left: auto;
+    margin-right: 0;
+}
+
+.kronika-zdjecie-edytor {
+    padding: 12px;
+    margin: 10px 0;
+    background: #eee2c6;
+    border: 1px solid #b7a47e;
+}
+
+.kronika-zdjecie-edytor button {
+    margin-top: 8px;
+}
+
+.kronika-artykul-akcje {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.kronika-artykul-akcje button {
+    padding: 8px 14px;
+    border: 1px solid #aa9878;
+    border-radius: 5px;
+    background: #f8f0de;
+    cursor: pointer;
+}
+
+/* ===== REDAKCJA KRONIKI: BLOKI ===== */
+.editor-top {margin-bottom:12px}
+.editor-toolbar {display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:sticky;top:0;background:#e4d4b2;padding:10px;border:1px solid #a89878;z-index:5;border-radius:8px}
+.editor-toolbar button,.editor-add button,.block-controls button {background:#fff9eb;color:#392c1b;border:1px solid #ad9972;border-radius:6px;padding:7px 11px;cursor:pointer}
+.editor-toolbar button:hover,.editor-add button:hover,.block-controls button:hover {background:#d5bd91}
+.editor-toolbar select {width:auto;margin:0;padding:7px}
+.editor-layout {display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:16px;margin-top:14px}
+.editor-blocks {background:#f4e9cf;padding:15px;border:1px solid #b7a47e;min-height:150px}
+.editor-block {border:1px dashed #b3a07b;padding:10px;margin-bottom:12px;background:#fff9e9;min-width:0}
+.block-controls {display:flex;justify-content:flex-end;gap:5px;margin-bottom:7px}
+.block-edit {min-height:70px;padding:10px;outline:1px solid transparent;line-height:1.6;overflow-wrap:anywhere}
+.block-edit:focus {outline:2px solid #967347;background:#fff}
+.block-edit:empty:before {content:attr(data-placeholder);color:#8a7d68}
+.block-heading {font-weight:bold;font-size:1.3em!important}
+.block-quote {border-left:4px solid #846c4b;font-style:italic;padding-left:18px}
+.block-image-options {display:flex;gap:8px;flex-wrap:wrap}
+.block-image-options input {flex:1 1 180px;margin:0}
+.block-image-options select {width:auto;min-width:90px;margin:0}
+.editor-add {display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.editor-help {background:#e6d8b9;padding:15px;border-radius:8px;font-size:13px;line-height:1.6;align-self:start}
+.editor-help h4 {margin-top:0}
+.preview-mode .block-controls,.preview-mode .editor-add,.preview-mode .block-image-options,.preview-mode .editor-help {display:none}
+.preview-mode .editor-layout {grid-template-columns:1fr}
+.preview-mode .editor-block {border:0;background:transparent}
+.preview-mode .block-edit {pointer-events:none}
+@media(max-width:720px){.editor-layout{grid-template-columns:1fr}.editor-help{display:none}}
+/* =====================================
+   NOWOCZESNY EDYTOR BLOGOWY
+===================================== */
+
+.kronika-edytor {
+    background: #f8fafc;
+    border: 1px solid #dce3ea;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #263442;
+}
+
+/* NAGŁÓWEK EDYTORA */
+
+.editor-top {
+    border-bottom: 1px solid #dce3ea;
+    padding-bottom: 18px;
+    margin-bottom: 25px;
+}
+
+.editor-top h3 {
+    font-size: 25px;
+    margin: 0 0 8px;
+}
+
+.editor-top p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* TYTUŁ ARTYKUŁU */
+
+#kronikaTytul {
+    width: 100%;
+    padding: 18px;
+    font-size: 24px;
+    font-weight: 600;
+    background: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-family: Georgia, serif;
+}
+
+/* PASEK NARZĘDZI */
+
+.editor-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    background: white;
+    border: 1px solid #dce3ea;
+    border-radius: 12px;
+
+    padding: 12px;
+    margin-bottom: 20px;
+
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.editor-toolbar button {
+    background: #f1f5f9;
+    border: 1px solid #dce3ea;
+    border-radius: 8px;
+
+    padding: 9px 13px;
+    color: #334155;
+    font-size: 14px;
+
+    transition: 0.2s;
+}
+
+.editor-toolbar button:hover {
+    background: #dbeafe;
+    border-color: #93c5fd;
+}
+
+.editor-toolbar select {
+    width: auto;
+    margin: 0;
+    padding: 8px;
+    background: white;
+}
+
+/* OBSZAR PISANIA */
+
+.editor-blocks {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+
+    padding: 25px;
+    min-height: 350px;
+}
+
+/* POJEDYNCZY BLOK */
+
+.editor-block {
+    background: white;
+    border: 1px solid transparent;
+    border-radius: 10px;
+
+    padding: 12px;
+    margin-bottom: 12px;
+
+    transition: 0.2s;
+}
+
+.editor-block:hover {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+}
+
+/* EDYTOWANY TEKST */
+
+.block-edit {
+    min-height: 70px;
+    padding: 12px;
+
+    font-family: Georgia, serif;
+    font-size: 18px;
+    line-height: 1.8;
+
+    color: #292524;
+    outline: none;
+}
+
+.block-edit:focus {
+    background: white;
+    outline: 2px solid #93c5fd;
+    border-radius: 8px;
+}
+
+/* NAGŁÓWKI */
+
+.block-heading {
+    font-size: 26px !important;
+    font-weight: bold;
+    font-family: Georgia, serif;
+}
+
+/* CYTATY */
+
+.block-quote {
+    background: #f8f3e8;
+    border-left: 5px solid #b89b69;
+
+    padding: 20px;
+    font-style: italic;
+    color: #57534e;
+}
+
+/* STEROWANIE BLOKAMI */
+
+.block-controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 5px;
+}
+
+.block-controls button {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+
+    padding: 5px 10px;
+    font-size: 13px;
+}
+
+.block-controls button:hover {
+    background: #dbeafe;
+}
+
+/* DODAWANIE NOWYCH ELEMENTÓW */
+
+.editor-add {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.editor-add button {
+    background: white;
+    color: #334155;
+
+    border: 1px dashed #94a3b8;
+    border-radius: 9px;
+
+    padding: 12px 16px;
+    font-weight: 600;
+}
+
+.editor-add button:hover {
+    background: #eff6ff;
+    border-color: #3b82f6;
+}
+
+/* PANEL POMOCY */
+
+.editor-help {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 12px;
+
+    padding: 20px;
+    color: #334155;
+
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.editor-help h4 {
+    margin-top: 0;
+    font-size: 16px;
+}
+
+/* UKŁAD EDYTORA */
+
+.editor-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 210px;
+    gap: 20px;
+}
+
+/* PODGLĄD */
+
+.preview-mode .editor-block {
+    border: none;
+    background: transparent;
+}
+
+.preview-mode .block-controls,
+.preview-mode .editor-add,
+.preview-mode .block-image-options,
+.preview-mode .editor-help {
+    display: none;
+}
+
+.preview-mode .editor-layout {
+    grid-template-columns: 1fr;
+}
+
+/* MNIEJSZE EKRANY */
+
+@media (max-width: 850px) {
+    .editor-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .editor-help {
+        display: none;
+    }
+
+    .kronika-edytor {
+        padding: 15px;
+    }
+}
+/* =====================================
+   PRACOWNIA MAP - FINALNY UKŁAD
+===================================== */
+
+/* CAŁA ZAKŁADKA MIEJSCA */
+
+#places.page-section.active {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.main-content:has(#places.active) {
+    overflow: hidden;
+}
+
+/* ZAKŁADKI */
+
+#places .section-toolbar,
+#places .maps-tabs {
+    flex-shrink: 0;
+}
+
+/* OBSZAR PRACOWNI */
+
+#places .maps-layout {
+    display: block;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#places .maps-workshop.active {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* GÓRNE NARZĘDZIA */
+
+#places .map-tools {
+    flex-shrink: 0;
+}
+
+/* MAPA + PANEL */
+
+#places .map-main-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 150px;
+
+    gap: 8px;
+
+    width: 100%;
+    max-width: none;
+
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+
+    margin: 0;
+    padding: 0;
+
+    align-self: stretch;
+}
+
+/* MAPA */
+
+#places .map-view-area {
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+}
+
+#places #historicalMap {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+
+    border-radius: 8px;
+}
+
+/* PRAWY PANEL */
+
+#places .map-side-controls {
+    width: 150px;
+    min-width: 150px;
+    max-width: 150px;
+
+    height: 100%;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: 8px;
+    padding: 7px;
+
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+
+    overflow: hidden;
+}
+
+/* PRZEZROCZYSTOŚĆ */
+
+#places .map-transparency-control {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 6px;
+    padding: 8px 4px;
+    margin: 0;
+
+    background: white;
+    border: 1px solid #dbe2ea;
+    border-radius: 7px;
+}
+
+#places .map-transparency-control label {
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    white-space: normal;
+}
+
+#places .map-transparency-slider {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 5px;
+}
+
+#places .map-transparency-slider input {
+    writing-mode: vertical-lr;
+    direction: ltr;
+
+    width: 18px;
+    height: 115px;
+
+    margin: 0;
+    cursor: pointer;
+}
+
+#places .map-transparency-slider span {
+    font-size: 10px;
+}
+
+#places .map-transparency-value {
+    font-size: 11px;
+    text-align: center;
+}
+
+/* DOPASOWANIE MAPY */
+
+#places .historical-map-editor {
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+    padding: 7px;
+    margin: 0;
+
+    background: white;
+    border: 1px solid #dbe2ea;
+    border-radius: 7px;
+}
+
+#places .historical-map-editor h3 {
+    margin: 0;
+    font-size: 11px;
+    text-align: center;
+    white-space: normal;
+}
+
+/* PRZYCISKI */
+
+#places .map-editor-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 4px;
+}
+
+#places .map-editor-buttons button {
+    width: 100%;
+    min-width: 0;
+
+    height: 28px;
+    padding: 2px;
+
+    font-size: 14px;
+
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+}
+
+#places .map-editor-buttons button:hover {
+    background: #dbeafe;
+}
+
+/* NAZWA MAPY */
+
+#places #activeMapName {
+    margin: 0;
+    font-size: 10px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* ZAPIS */
+
+#places #saveMapSketch {
+    width: 100%;
+    margin-top: auto;
+    padding: 8px 4px;
+
+    font-size: 11px;
+}
+/* =====================================
+   MAPA - WYPEŁNIENIE CAŁEJ PRZESTRZENI
+===================================== */
+
+/* Cała zakładka Miejsca */
+
+#places.page-section.active {
+    height: 100%;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+}
+
+/* Obszar zawierający pracownię */
+
+#places .maps-layout {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+}
+
+/* Pracownia zajmuje całą szerokość */
+
+#places .maps-workshop.active {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: none;
+
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+
+    align-items: stretch;
+    overflow: hidden;
+}
+
+/* Mapa i panel sterowania */
+
+#places .map-main-layout {
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr) 150px;
+
+    width: 100%;
+    height: 100%;
+
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+
+    gap: 8px;
+}
+
+/* Mapa po lewej */
+#places .map-view-area {
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+    min-height: 0;
+}
+/* Leaflet wypełnia całą dostępną przestrzeń */
+
+#places #historicalMap {
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+    min-height: 0;
+}
+
+/* Panel sterowania po prawej */
+
+#places .map-side-controls {
+    width: 150px;
+    height: 100%;
+
+    min-width: 150px;
+    max-width: 150px;
+
+    align-self: stretch;
+}
+/* USUNIĘCIE PUSTEJ PRZESTRZENI */
+
+#places .maps-workshop.active {
+    padding-bottom: 8px;
+}
+
+#places .map-main-layout {
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+#places #historicalMap {
+    margin-bottom: 0;
+}
+/* =====================================
+   CZAT RODZINNY
+===================================== */
+
+.chat-container {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 210px);
+    min-height: 350px;
+
+    background: white;
+    border: 1px solid #dce3ea;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+/* NAGŁÓWEK */
+
+.chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+
+    padding: 18px 24px;
+    background: #f1f5f9;
+    border-bottom: 1px solid #dce3ea;
+}
+
+.chat-header h3 {
+    margin: 0 0 5px;
+    font-size: 19px;
+}
+
+.chat-header small {
+    color: #64748b;
+}
+
+.chat-user-selector {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.chat-user-selector select {
+    padding: 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: white;
+}
+
+/* HISTORIA WIADOMOŚCI */
+
+.chat-messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    padding: 24px;
+    background: #f8fafc;
+}
+
+/* WIADOMOŚĆ */
+
+.chat-message {
+    max-width: 75%;
+    align-self: flex-start;
+}
+
+.chat-message.own {
+    align-self: flex-end;
+}
+
+.chat-message-author {
+    margin-bottom: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.chat-message.own .chat-message-author {
+    text-align: right;
+}
+
+.chat-message-bubble {
+    padding: 12px 16px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.chat-message.own .chat-message-bubble {
+    background: #dbeafe;
+    border-color: #bfdbfe;
+}
+
+.chat-message-time {
+    margin-top: 5px;
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+/* PISANIE WIADOMOŚCI */
+
+.chat-input-area {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+
+    padding: 16px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.chat-input-area textarea {
+    flex: 1;
+    min-height: 55px;
+    max-height: 130px;
+    resize: vertical;
+}
+
+.chat-input-area button {
+    padding: 15px 22px;
+    border: none;
+    border-radius: 8px;
+
+    background: #2e638d;
+    color: white;
+    font-weight: 600;
+}
+
+.chat-input-area button:hover {
+    background: #204e73;
+}
+
+.chat-input-area button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.chat-status {
+    padding: 7px 16px;
+    font-size: 11px;
+    color: #64748b;
+    background: #f8fafc;
+}
+
+@media (max-width: 700px) {
+    .chat-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .chat-message {
+        max-width: 95%;
+    }
+
+    .chat-container {
+        height: calc(100vh - 180px);
+    }
+}
+/* =====================================
+   DRZEWO - DOPASOWANIE DO EKRANU
+===================================== */
+
+#tree.page-section.active {
+    height: 100%;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+}
+
+#tree .section-toolbar {
+    flex-shrink: 0;
+}
+
+#tree .tree-layout {
+    display: flex;
+    flex: 1;
+
+    min-height: 0;
+    min-width: 0;
+
+    overflow: hidden;
+}
+
+#tree .tree-workspace {
+    flex: 1;
+
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+
+    overflow: auto;
+
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+#tree .tree-workspace::-webkit-scrollbar {
+    display: none;
+}
+
+#tree .person-details {
+    height: 100%;
+    min-height: 0;
+
+    overflow: hidden;
+}
+
+.main-content:has(#tree.active) {
+    overflow: hidden;
+}
+/* =====================================
+   PANEL OSOBY - BEZ POZIOMEGO PASKA
+===================================== */
+
+#tree .person-details {
+    d*splay: flex;
+    flex-direction: c*lumn;
+}
+
+#tree .details-tabs {
+   *flex-shrink: 0;
+    flex-wrap: wra*;
+    overflow-x: hidden;
+}
+
+#tree*.detail-tab {
+    flex: 1 1 auto;
+*   white-space: normal;
+}
+
+#tree .*etails-content {
+    flex: 1;
+    *in-height: 0;
+    overflow-y: auto*
+    overflow-x: hidden;
+    scrol*bar-width: none;
+}
+
+#tree .details*content::-webkit-scrollbar {
+    d*splay: none;
+}
+/* =====================================
+   FOTOGRAFIA + DYSKUSJA
+===================================== */
+
+	/* =====================================
+   NOWE OKNO FOTOGRAFII
+===================================== */
+
+#photoDiscussionOverlay {
+    position: fixed !important;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    z-index: 10000;
+
+    background: rgba(15, 23, 42, 0.85);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+#photoDiscussionOverlay[hidden] {
+    display: none !important;
+}
+
+/* GŁÓWNE OKNO */
+
+#photoDiscussionOverlay .photo-discussion-window {
+    width: 95%;
+    max-width: 1600px;
+    height: 90vh;
+
+    background: #ffffff;
+    border-radius: 14px;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+}
+
+/* NAGŁÓWEK */
+
+#photoDiscussionOverlay .photo-discussion-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 15px 25px;
+    background: #203348;
+    color: white;
+}
+
+#photoDiscussionOverlay .photo-discussion-header h2 {
+    margin: 0;
+    font-size: 21px;
+}
+
+#photoDiscussionClose {
+    background: #b42318;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 10px 18px;
+}
+
+/* ZDJĘCIE + CZAT */
+
+#photoDiscussionOverlay .photo-discussion-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 350px;
+    flex: 1;
+    min-height: 0;
+}
+
+/* OBSZAR FOTOGRAFII */
+
+#photoDiscussionOverlay .photo-discussion-image-area {
+    background: #20252d;
+    padding: 20px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+}
+
+#photoDiscussionImage {
+    display: block;
+    max-width: 100%;
+    max-height: 75vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+#photoDiscussionDescription {
+    color: #e2e8f0;
+    text-align: center;
+    margin-top: 15px;
+}
+
+/* PANEL CZATU */
+
+#photoDiscussionOverlay .photo-discussion-chat {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    background: #f8fafc;
+    border-left: 1px solid #cbd5e1;
+}
+
+#photoDiscussionOverlay .photo-discussion-chat-header {
+    padding: 15px;
+    background: #e8edf2;
+}
+
+#photoDiscussionOverlay .photo-discussion-messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 15px;
+}
+
+#photoDiscussionOverlay .photo-discussion-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+}
+
+#photoDiscussionOverlay .photo-discussion-form textarea {
+    min-height: 70px;
+}
+
+#photoDiscussionOverlay .photo-discussion-status {
+    padding: 8px 12px;
+}
+
+/* MNIEJSZE EKRANY */
+
+@media (max-width: 800px) {
+    #photoDiscussionOverlay .photo-discussion-window {
+        width: 100%;
+        height: 95vh;
+    }
+
+    #photoDiscussionOverlay .photo-discussion-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(200px, 1fr) minmax(220px, 1fr);
+    }
+
+    #photoDiscussionImage {
+        max-height: 40vh;
+    }
+}
+/* =====================================
+   SZKICOWNIK FOTOGRAFII
+===================================== */
+
+.photo-sketch-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    width: 100%;
+    padding: 9px;
+
+    background: #f1f5f9;
+    border-radius: 9px;
+
+    margin-bottom: 12px;
+}
+
+.photo-sketch-toolbar button {
+    padding: 7px 10px;
+    font-size: 12px;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+
+    background: white;
+    color: #263442;
+
+    cursor: pointer;
+}
+
+.photo-sketch-toolbar button:hover {
+    background: #dbeafe;
+}
+
+.photo-sketch-toolbar button.active {
+    background: #2e638d;
+    border-color: #2e638d;
+    color: white;
+}
+
+.photo-sketch-toolbar button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.photo-sketch-toolbar .primary-button {
+    margin-top: 0;
+    background: #2e638d;
+    color: white;
+}
+
+.photo-sketch-toolbar input[type="color"] {
+    width: 34px;
+    height: 30px;
+    padding: 2px;
+    cursor: pointer;
+}
+
+.photo-sketch-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 5px 8px;
+
+    font-size: 12px;
+    color: #263442;
+
+    background: white;
+    border-radius: 6px;
+
+    cursor: pointer;
+}
+
+/* =====================================
+   ZDJĘCIE Z WARSTWĄ SVG
+===================================== */
+
+.photo-sketch-stage {
+    position: relative;
+
+    display: inline-block;
+    width: fit-content;
+    max-width: 100%;
+
+    line-height: 0;
+}
+
+#photoDiscussionOverlay #photoDiscussionImage {
+    display: block;
+
+    max-width: 100%;
+    max-height: 60vh;
+
+    width: auto;
+    height: auto;
+
+    object-fit: contain;
+}
+
+#photoSketchLayer {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    pointer-events: none;
+    touch-action: none;
+
+    overflow: visible;
+}
+
+/* RYSOWANIE */
+
+#photoSketchLayer.drawing {
+    pointer-events: auto;
+    cursor: crosshair;
+}
+
+/* UKRYWANIE SZKICU */
+
+#photoSketchLayer.sketch-hidden {
+    display: none;
+}
+
+/* OZNACZENIA */
+
+#photoSketchLayer circle,
+#photoSketchLayer line,
+#photoSketchLayer path {
+    vector-effect: non-scaling-stroke;
+}
+
+#photoSketchLayer text {
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    paint-order: stroke;
+    stroke: #111827;
+    stroke-width: 4px;
+    stroke-linejoin: round;
+}
+
+/* DOPASOWANIE OBSZARU FOTOGRAFII */
+
+#photoDiscussionOverlay .photo-discussion-image-area {
+    justify-content: flex-start;
+}
+@media (max-width: 800px) {
+    .photo-sketch-toolbar {
+        justify-content: flex-start;
+    }
+    #photoDiscussionOverlay #photoDiscussionImage {
+        max-height: 30vh;
+    }
+}
+/* =========================================
+   AWATARY W CZACIE
+========================================= */
+
+.photo-discussion-message {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.photo-discussion-message.own {
+    flex-direction: row-reverse;
+}
+
+/* AWATAR */
+
+.photo-chat-avatar {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #dbeafe;
+    color: #2e638d;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid #bfdbfe;
+}
+
+/* WŁASNY AWATAR */
+
+.photo-discussion-message.own
+.photo-chat-avatar {
+    background: #2e638d;
+    color: white;
+    border-color: #2e638d;
+}
+
+/* ZAWARTOŚĆ WIADOMOŚCI */
+
+.photo-chat-content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    max-width: 100%;
+}
+/* NOWY NAGŁÓWEK CZATU */
+
+.photo-chat-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.photo-chat-heading-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e8f0f8;
+    border-radius: 12px;
+    font-size: 20px;
+}
+
+.photo-chat-heading h3 {
+    margin: 0 0 3px;
+    font-size: 16px;
+}
+
+.photo-chat-heading small {
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.photo-chat-user {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+}
+/* =====================================
+   DRZEWO - ROZWIJANIE POTOMKÓW
+===================================== */
+
+.tree-expand-descendants {
+    position: absolute;
+    bottom: -16px;
+    left: 50%;
+    right: auto;
+    top: auto;
+    transform: translateX(-50%);
+    background: #edf7ef;
+    border-color: #a7cfb0;
+    color: #397a50;
+}
+
+.tree-expand-descendants:hover {
+    background: #397a50;
+    border-color: #397a50;
+    color: white;
+}
+/* =====================================
+   OKNO RELACJI RODZINNYCH
+===================================== */
+
+.relationship-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(16, 27, 45, 0.65);
+    padding: 20px;
+}
+
+.relationship-modal[hidden],
+.relationship-body [hidden] {
+    display: none !important;
+}
+
+.relationship-dialog {
+    width: 100%;
+    max-width: 480px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    overflow: hidden;
+}
+
+.relationship-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    background: #24334f;
+    color: white;
+}
+
+.relationship-header h2 {
+    margin: 0;
+    font-size: 19px;
+}
+
+.relationship-close {
+    border: none;
+    background: transparent;
+    color: white;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.relationship-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 24px;
+}
+
+.relationship-body label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.relationship-body select {
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #f8fafc;
+    color: #24334f;
+    font-size: 14px;
+}
+
+#relationshipPersonName {
+    margin: 0 0 10px;
+    font-weight: 600;
+    color: #24334f;
+}
+
+#relationshipExistingBox {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.relationship-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 24px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+}
+
+.relationship-footer button {
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    cursor: pointer;
+}
+
+#relationshipConfirm {
+    background: #3c5f91;
+    border-color: #3c5f91;
+    color: white;
+}
+.tree-relationship-btn {
+    position: absolute;
+
+    top: 8px;
+    right: 8px;
+
+    width: 28px;
+    height: 28px;
+
+    border-radius: 50%;
+
+    background: #fff;
+    border: 1px solid #cbd5e1;
+
+    color: #3c5f91;
+
+    font-size: 20px;
+    line-height: 1;
+
+    cursor: pointer;
+
+    z-index: 5;
+}
+
+.tree-relationship-btn:hover {
+    background: #3c5f91;
+    color: white;
+}

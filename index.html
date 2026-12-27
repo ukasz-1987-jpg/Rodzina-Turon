@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Rodzina Turoń - Genealogia</title>
+
+    <link rel="stylesheet" href="style.css">
+	<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+</head>
+
+<body>
+
+    <!-- GÓRNY PASEK APLIKACJI -->
+
+    <header class="topbar">
+
+        <div class="logo">
+            <span class="logo-icon">🌳</span>
+
+            <div>
+                <h1>Rodzina Turoń</h1>
+                <p>Historia naszej rodziny</p>
+            </div>
+        </div>
+
+        <div class="topbar-right">
+		<button type="button" id="openDatabaseBtn">
+			📂 Otwórz bazę
+		</button>
+
+		<span id="databaseStatus">
+			Baza nieotwarta
+		</span>
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Szukaj osoby, miejsca, dokumentu..."
+            >
+
+            <button type="button" title="Ustawienia">⚙</button>
+
+        </div>
+
+    </header>
+
+
+    <!-- GŁÓWNY UKŁAD -->
+
+    <div class="app-container">
+
+
+        <!-- MENU BOCZNE -->
+
+        <aside class="sidebar">
+
+            <nav>
+
+                <button type="button" class="menu-item active"
+                        data-section="tree">
+                    🌳 Drzewo genealogiczne
+                </button>
+
+                <button type="button" class="menu-item"
+                        data-section="people">
+                    👥 Osoby
+                </button>
+
+                <button type="button" class="menu-item"
+                        data-section="places">
+                    📍 Miejsca
+                </button>
+
+                <button type="button" class="menu-item"
+                        data-section="documents">
+                    📄 Dokumenty
+                </button>
+
+                <button type="button" class="menu-item"
+                        data-section="photos">
+                    🖼 Zdjęcia
+                </button>
+
+                <button type="button" class="menu-item"
+                        data-section="notes">
+                    📝 Notatki
+                </button>
+
+                <button type="button" class="menu-item"
+                        data-section="timeline">
+                    🕒 Oś czasu
+                </button>
+				<button type="button"
+						class="menu-item"
+						data-section="chat">
+					💬 Czat rodzinny
+				</button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>Liczba osób: <span id="personCount">0</span></p>
+                <p>Pokolenia: <span id="generationCount">0</span></p>
+            </div>
+
+        </aside>
+
+
+        <!-- GŁÓWNA CZĘŚĆ APLIKACJI -->
+
+        <main class="main-content">
+
+
+            <!-- DRZEWO GENEALOGICZNE -->
+
+            <section id="tree" class="page-section active">
+
+                <div class="section-toolbar">
+
+                    <h2>Drzewo genealogiczne</h2>
+					<div class="tree-toolbar-zoom">
+						<button
+							type="button"
+							id="zoomIn"
+							title="Powiększ drzewo">
+							+
+						</button>
+						<button
+							type="button"
+							id="zoomOut"
+							title="Pomniejsz drzewo">
+							−
+						</button>
+						<button
+							type="button"
+							id="resetTreeView"
+							title="Reset widoku">
+							↺
+						</button>
+					</div>
+                    <div class="tree-controls">
+					<button
+						type="button"
+						id="addPersonBtn"
+						class="primary-button">
+
+						+ Dodaj osobę
+
+					</button>
+                        <select id="treeView">
+                            <option value="ancestors">Przodkowie</option>
+                            <option value="descendants">Potomkowie</option>
+                            <option value="family">Drzewo rodzinne</option>
+                        </select>
+
+                    </div>
+                </div>
+                <div class="tree-layout">
+
+                    <!-- OBSZAR DRZEWA -->
+			<div class="tree-workspace">
+				
+				<div class="tree-canvas" id="treeCanvas">
+				<!-- LINIE GENEALOGICZNE -->
+				<svg
+					id="treeConnections"
+					class="tree-connections">
+				</svg>
+				<!-- KARTY OSÓB -->
+				<div id="treePersons"></div>
+			</div>
+                    </div>
+                    <!-- PANEL SZCZEGÓŁÓW OSOBY -->
+                    <aside class="person-details">
+                        <div class="person-header">
+							<div class="person-photo" id="detailAvatar">
+								?
+							</div>
+							<h2 id="detailName">Nie wybrano osoby</h2>
+
+							<p id="detailDates"></p>
+
+							<p id="detailPlace"></p>
+                            <button type="button" class="primary-button"
+                                    id="editPerson">
+                                Edytuj osobę
+                            </button>
+                        </div>
+                        <div class="details-tabs">
+                            <button type="button" class="detail-tab active"
+                                    data-tab="info">
+                                Informacje
+                            </button>
+                            <button type="button" class="detail-tab"
+                                    data-tab="life">
+                                Oś życia
+                            </button>
+                            <button type="button" class="detail-tab"
+                                    data-tab="personNotes">
+                                Notatki
+                            </button>
+                            <button type="button" class="detail-tab"
+                                    data-tab="personPhotos">
+                                Zdjęcia
+                            </button>
+                            <button type="button" class="detail-tab"
+                                    data-tab="personDocuments">
+                                Dokumenty
+                            </button>
+                        </div>
+                        <div class="details-content">
+                            <div id="info" class="tab-content active">
+                                <h3>Informacje podstawowe</h3>
+                                <div class="info-row">
+                                    <span>Imię i nazwisko</span>
+                                    <strong id="infoName">Jan Turoń</strong>
+                                </div>
+                                <div class="info-row">
+                                    <span>Urodzenie</span>
+                                    <strong id="infoBirth">1878</strong>
+                                </div>
+                                <div class="info-row">
+                                    <span>Śmierć</span>
+                                    <strong id="infoDeath">1956</strong>
+                                </div>
+                                <div class="info-row">
+                                    <span>Miejscowość</span>
+                                    <strong id="infoPlace">Lutcza</strong>
+                                </div>
+                            </div>
+                            <div id="life" class="tab-content">
+                                <h3>Oś życia</h3>
+                                <p>Wydarzenia z życia wybranej osoby.</p>
+                            </div>
+                            <div id="personNotes" class="tab-content">
+                                <h3>Notatki genealogiczne</h3>
+                                <textarea placeholder="Tutaj pojawią się notatki..."></textarea>
+                            </div>
+                            <div id="personPhotos" class="tab-content">
+                                <h3>Zdjęcia</h3>
+                                <p>Galeria zdjęć wybranej osoby.</p>
+                            </div>
+                            <div id="personDocuments" class="tab-content">
+                                <h3>Dokumenty</h3>
+                                <p>Dokumenty powiązane z wybraną osobą.</p>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </section>
+            <!-- POZOSTAŁE ZAKŁADKI -->
+		<section id="people" class="page-section">
+			<div class="section-toolbar">
+				<h2>Osoby</h2>
+				<button
+					type="button"
+					id="addPersonFromList"
+					class="primary-button">
+					+ Dodaj osobę
+				</button>
+			</div>
+			<div class="people-search">
+				<input
+					type="search"
+					id="peopleSearch"
+					placeholder="Szukaj po imieniu lub nazwisku...">
+			</div>
+			<div id="peopleList" class="people-list"></div>
+		</section>
+
+<!-- ===================================== -->
+<!-- MIEJSCA                               -->
+<!-- ===================================== -->
+
+<!-- ===================================== -->
+<!-- MIEJSCA I MAPY HISTORYCZNE             -->
+<!-- ===================================== -->
+
+<section id="places" class="page-section">
+
+    <div class="section-toolbar">
+        <h2>Miejsca i mapy historyczne</h2>
+    </div>
+	<!-- ZAKŁADKI MAP -->
+<div class="maps-tabs">
+
+    <button
+        type="button"
+        id="mapsArchiveTab"
+        class="maps-tab active"
+        data-map-tab="archive"
+    >
+        📁 Archiwum map
+    </button>
+
+    <button
+        type="button"
+        id="mapsWorkshopTab"
+        class="maps-tab"
+        data-map-tab="workshop"
+    >
+        🗺️ Pracownia map
+    </button>
+
+</div>
+    <div class="maps-layout">
+
+        <!-- LEWA CZĘŚĆ: ARCHIWUM -->
+
+        <div class="maps-archive active" id="mapsArchivePanel">
+
+            <h3>📁 Archiwum map</h3>
+
+            <div class="archive-toolbar">
+
+                <button type="button" id="addMapFolderBtn">
+                    + Folder
+                </button>
+
+                <button
+                    type="button"
+                    id="addPlaceBtn"
+                    class="primary-button">
+                    + Dodaj mapę
+                </button>
+
+            </div>
+
+            <div class="archive-navigation">
+
+                <button type="button" id="mapBackBtn">
+                    ← Wstecz
+                </button>
+
+                <div
+                    id="mapBreadcrumbs"
+                    class="archive-breadcrumbs">
+                </div>
+
+            </div>
+
+            <div class="archive-search">
+                <input
+                    type="search"
+                    id="mapSearchInput"
+                    placeholder="Szukaj map...">
+            </div>
+
+            <!-- FORMULARZ FOLDERU -->
+
+            <div id="mapFolderFormContainer" hidden>
+
+                <form id="mapFolderForm">
+
+                    <label for="mapFolderName">
+                        Nazwa folderu
+                    </label>
+
+                    <input
+                        id="mapFolderName"
+                        maxlength="100"
+                        required>
+
+                    <button type="submit">
+                        Utwórz
+                    </button>
+
+                    <button
+                        type="button"
+                        id="cancelMapFolderBtn">
+                        Anuluj
+                    </button>
+
+                </form>
+
+            </div>
+
+            <!-- FORMULARZ MAPY -->
+
+            <div id="placeFormContainer" hidden>
+
+                <h3>Dodaj mapę historyczną</h3>
+
+                <form id="placeForm">
+
+                    <label>Nazwa mapy</label>
+                    <input id="placeName" required>
+
+                    <label>Region</label>
+                    <input id="placeRegion">
+
+                    <label>Rok mapy</label>
+                    <input id="placeYear">
+
+                    <label>Źródło</label>
+                    <input id="placeSource">
+
+                    <label>Opis</label>
+                    <textarea id="placeDescription"></textarea>
+
+                    <label>Plik mapy</label>
+                    <input
+                        type="file"
+                        id="placeFile"
+                        accept=".jpg,.jpeg,.png,.webp,.pdf"
+                        required>
+
+                    <div class="place-form-buttons">
+
+                        <button
+                            type="submit"
+                            class="primary-button">
+                            Zapisz
+                        </button>
+
+                        <button
+                            type="button"
+                            id="cancelPlaceBtn">
+                            Anuluj
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+            <div id="placesList" class="archive-grid"></div>
+
+        </div>
+
+        <!-- PRAWA CZĘŚĆ: PRACOWNIA -->
+
+        <div class="maps-workshop" id="mapsWorkshopPanel">
+
+            <div class="map-tools">
+
+                <button type="button" id="mapToolMove">
+                    Przesuwaj
+                </button>
+				<button
+					type="button"
+					id="mapEditHistorical"
+					class="map-edit-button"
+				>
+					🖼️ Edytuj mapę
+				</button>
+                <button type="button" id="mapToolPoint">
+                    📍 Punkt
+                </button>
+                <button type="button" id="mapToolLine">
+                    ✏️ Linia
+                </button>
+                <button type="button" id="mapToolArea">
+                    ▱ Obszar
+                </button>
+                <button type="button" id="mapFinishDrawing">
+                    Zakończ rysowanie
+                </button>
+                <button type="button" id="mapUndoDrawing">
+                    Cofnij punkt
+                </button>
+                <button type="button" id="mapClearSketch">
+                    Wyczyść szkic
+                </button>
+			<div class="map-base-selector">
+				<select id="baseMapSelect" title="Wybierz mapę bazową">
+					<option value="topographic">Topograficzna</option>
+					<option value="satellite">Satelitarna</option>
+					<option value="none">Bez mapy</option>
+				</select>
+			</div>
+
+            </div>
+			<!-- =====================================
+				 WYBÓR MAPY BAZOWEJ
+			===================================== -->
+
+			<div class="map-main-layout">
+			<div class="map-view-area">
+            <!-- =====================================
+     MAPA I WĄSKI PANEL STEROWANIA
+===================================== -->
+        <div id="historicalMap"></div>
+
+    </div>
+
+    <!-- PANEL PO PRAWEJ -->
+
+    <aside class="map-side-controls">
+
+        <!-- PRZEZROCZYSTOŚĆ -->
+
+        <div class="map-transparency-control">
+
+            <label for="mapOpacity">
+                Przezroczystość
+            </label>
+
+            <div class="map-transparency-slider">
+
+                <span>0%</span>
+
+                <input
+                    type="range"
+                    id="mapOpacity"
+                    min="0"
+                    max="100"
+                    value="35"
+                    step="1">
+
+                <span>100%</span>
+
+            </div>
+
+            <div class="map-transparency-value">
+                <strong id="mapOpacityValue">35%</strong>
+            </div>
+
+        </div>
+
+        <!-- DOPASOWANIE MAPY -->
+
+        <div class="historical-map-editor">
+
+            <h3>Dopasowanie mapy</h3>
+
+            <div class="map-editor-buttons">
+
+                <button type="button"
+                        id="moveOverlayLeft"
+                        title="Przesuń w lewo">
+                    ←
+                </button>
+
+                <button type="button"
+                        id="moveOverlayRight"
+                        title="Przesuń w prawo">
+                    →
+                </button>
+
+                <button type="button"
+                        id="moveOverlayUp"
+                        title="Przesuń w górę">
+                    ↑
+                </button>
+
+                <button type="button"
+                        id="moveOverlayDown"
+                        title="Przesuń w dół">
+                    ↓
+                </button>
+
+                <button type="button"
+                        id="scaleOverlayUp"
+                        title="Powiększ mapę">
+                    +
+                </button>
+
+                <button type="button"
+                        id="scaleOverlayDown"
+                        title="Pomniejsz mapę">
+                    −
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- AKTYWNA MAPA -->
+
+        <p id="activeMapName">
+            Nie wybrano mapy.
+        </p>
+
+        <!-- ZAPIS -->
+
+        <button
+            type="button"
+            id="saveMapSketch"
+            class="primary-button">
+
+            💾 Zapisz
+
+        </button>
+
+          </aside>
+
+  </div>
+
+          </div>
+      </div>
+  </section>
+
+
+<section id="documents" class="page-section">
+
+<div class="section-toolbar">
+    <h2>Archiwum dokumentów</h2>
+    <div class="archive-toolbar">
+        <button
+            type="button"
+            id="addFolderBtn">
+            📁 Nowy folder
+        </button>
+        <button
+            type="button"
+            id="addDocumentBtn"
+            class="primary-button">
+            + Dodaj dokument
+        </button>
+    </div>
+</div>
+<div class="archive-navigation">
+    <button
+        type="button"
+        id="archiveBackBtn">
+        ← Wstecz
+    </button>
+    <div
+        id="archiveBreadcrumbs"
+        class="archive-breadcrumbs">
+    </div>
+</div>
+<div class="archive-search">
+    <input
+        type="search"
+        id="archiveSearchInput"
+        placeholder="Szukaj w bieżącym folderze...">
+</div>
+<div id="folderFormContainer" hidden>
+    <h3>Nowy folder</h3>
+    <form id="folderForm">
+        <label for="folderName">
+            Nazwa folderu
+        </label>
+        <input
+            type="text"
+            id="folderName"
+            required
+            maxlength="100">
+        <div class="folder-form-actions">
+            <button
+                type="submit"
+                class="primary-button">
+                Utwórz folder
+            </button>
+            <button
+                type="button"
+                id="cancelFolderBtn">
+                Anuluj
+            </button>
+        </div>
+    </form>
+</div>
+    <!-- FORMULARZ DOKUMENTU -->
+
+    <div id="documentFormContainer" hidden>
+        <h3>Dodaj nowy dokument</h3>
+        <form id="documentForm">
+		<p class="document-folder-info">
+			Folder:
+			<strong id="currentDocumentFolder">
+				Archiwum główne
+			</strong>
+		</p>
+            <label>Nazwa dokumentu</label>
+            <input type="text" id="documentName" required>
+            <label>Typ dokumentu</label>
+            <select id="documentType">
+                <option>Akt urodzenia</option>
+                <option>Akt małżeństwa</option>
+                <option>Akt zgonu</option>
+                <option>Dokument wojskowy</option>
+                <option>Mapa</option>
+                <option>Fotografia</option>
+                <option>Inny</option>
+            </select>
+            <label>Data</label>
+            <input type="text" id="documentDate">
+            <label>Miejscowość</label>
+            <input type="text" id="documentPlace">
+            <label>Powiązana osoba</label>
+            <input type="text" id="documentPerson">
+            <label>Źródło</label>
+            <input type="text" id="documentSource">
+            <label>Opis</label>
+            <textarea id="documentDescription"></textarea>
+            <label>Wybierz plik</label>
+            <input
+                type="file"
+                id="documentFile"
+                accept=".jpg,.jpeg,.png,.pdf"
+                required
+            >
+            <br><br>
+            <button type="submit" class="primary-button">
+                Zapisz
+            </button>
+            <button type="button" id="cancelDocumentBtn">
+                Anuluj
+            </button>
+        </form>
+    </div>
+    <!-- LISTA DOKUMENTÓW -->
+<div
+    id="documentsList"
+    class="archive-grid">
+</div>
+</section>
+<!-- ===================================== -->
+<!-- ARCHIWUM FOTOGRAFII                    -->
+<!-- ===================================== -->
+
+<section id="photos" class="page-section">
+    <div class="section-toolbar">
+        <h2>Archiwum fotografii</h2>
+        <div class="archive-toolbar">
+            <button type="button" id="addPhotoFolderBtn">
+                📁 Nowy folder
+            </button>
+            <button
+                type="button"
+                id="addArchivePhotoBtn"
+                class="primary-button">
+                + Dodaj zdjęcie
+            </button>
+        </div>
+    </div>
+    <!-- NAWIGACJA -->
+    <div class="archive-navigation">
+        <button type="button" id="photoBackBtn">
+            ← Wstecz
+        </button>
+        <div
+            id="photoBreadcrumbs"
+            class="archive-breadcrumbs">
+        </div>
+    </div>
+    <!-- WYSZUKIWARKA -->
+    <div class="archive-search">
+        <input
+            type="search"
+            id="photoSearchInput"
+            placeholder="Szukaj w bieżącym folderze...">
+    </div>
+    <!-- FORMULARZ NOWEGO FOLDERU -->
+    <div id="photoFolderFormContainer" hidden>
+        <h3>Nowy folder</h3>
+        <form id="photoFolderForm">
+            <label for="photoFolderName">
+                Nazwa folderu
+            </label>
+            <input
+                type="text"
+                id="photoFolderName"
+                maxlength="100"
+                required>
+            <div class="folder-form-actions">
+                <button
+                    type="submit"
+                    class="primary-button">
+                    Utwórz folder
+                </button>
+                <button
+                    type="button"
+                    id="cancelPhotoFolderBtn">
+                    Anuluj
+                </button>
+            </div>
+        </form>
+    </div>
+    <!-- FORMULARZ DODAWANIA ZDJĘCIA -->
+    <div id="photoFormContainer" hidden>
+        <h3>Dodaj fotografię</h3>
+        <form id="photoArchiveForm">
+            <p>
+                Folder:
+                <strong id="currentPhotoFolder">
+                    Archiwum główne
+                </strong>
+            </p>
+            <label for="archivePhotoName">
+                Nazwa zdjęcia
+            </label>
+            <input id="archivePhotoName" required>
+            <label for="archivePhotoDate">
+                Data
+            </label>
+            <input id="archivePhotoDate">
+            <label for="archivePhotoPlace">
+                Miejsce
+            </label>
+            <input id="archivePhotoPlace">
+            <label for="archivePhotoPersons">
+                Osoby na zdjęciu
+            </label>
+            <input id="archivePhotoPersons">
+            <label for="archivePhotoSource">
+                Źródło
+            </label>
+            <input id="archivePhotoSource">
+            <label for="archivePhotoDescription">
+                Opis
+            </label>
+            <textarea id="archivePhotoDescription"></textarea>
+            <label for="archivePhotoFile">
+                Wybierz zdjęcie
+            </label>
+            <input
+                type="file"
+                id="archivePhotoFile"
+                accept=".jpg,.jpeg,.png,.webp"
+                required>
+            <div class="folder-form-actions">
+                <button
+                    type="submit"
+                    class="primary-button">
+                    Zapisz
+                </button>
+                <button
+                    type="button"
+                    id="cancelArchivePhotoBtn">
+                    Anuluj
+                </button>
+            </div>
+        </form>
+    </div>
+    <!-- GALERIA -->
+    <div
+        id="photoArchiveList"
+        class="archive-grid">
+    </div>
+</section>
+            <section id="notes" class="page-section">
+                <h2>Notatki</h2>
+                <p>Notatnik badań genealogicznych.</p>
+            </section>
+            <section id="timeline" class="page-section">
+                <h2>Oś czasu</h2>
+                <p>Chronologia historii rodziny.</p>
+            </section>
+			<!-- =====================================
+     CZAT RODZINNY
+===================================== -->
+
+<section id="chat" class="page-section">
+
+    <div class="section-toolbar">
+        <h2>💬 Czat rodzinny</h2>
+    </div>
+
+    <div class="chat-container">
+
+        <div class="chat-header">
+
+            <div>
+                <h3>Rodzina Turoń</h3>
+                <small>Lokalny czat testowy</small>
+            </div>
+
+            <div class="chat-user-selector">
+
+                <label for="chatCurrentUser">
+                    Piszesz jako:
+                </label>
+
+                <select id="chatCurrentUser"></select>
+
+            </div>
+
+        </div>
+
+        <div id="chatMessages"
+             class="chat-messages">
+        </div>
+
+        <form id="chatForm"
+              class="chat-input-area">
+
+            <textarea
+                id="chatMessageInput"
+                placeholder="Napisz wiadomość..."
+                rows="2"
+                maxlength="2000"
+                required></textarea>
+
+            <button type="submit"
+                    id="chatSendButton">
+                Wyślij ➤
+            </button>
+
+        </form>
+
+        <div id="chatStatus"
+             class="chat-status">
+            Otwórz bazę genealogiczną.
+        </div>
+
+    </div>
+
+</section>
+        </main>
+    </div>
+	<!-- ===================================== -->
+	<!-- FORMULARZ OSOBY                       -->
+	<!-- ===================================== -->
+<!-- =====================================
+     PODGLĄD FOTOGRAFII Z DYSKUSJĄ
+===================================== -->
+
+<div id="photoDiscussionOverlay"
+     class="photo-discussion-overlay"
+     hidden>
+
+    <div class="photo-discussion-window">
+
+        <div class="photo-discussion-header">
+
+            <h2 id="photoDiscussionTitle">
+                Fotografia
+            </h2>
+
+            <button type="button"
+                    id="photoDiscussionClose">
+                ✕ Zamknij
+            </button>
+
+        </div>
+
+        <div class="photo-discussion-layout">
+
+            <!-- LEWA STRONA: FOTOGRAFIA -->
+
+            <div class="photo-discussion-image-area">
+
+                <div class="photo-discussion-image-area">
+
+    <!-- PASEK NARZĘDZI SZKICOWNIKA -->
+    <div class="photo-sketch-toolbar">
+        <button type="button"
+                id="photoToolMove"
+                class="active">
+            ✋ Wskaźnik
+        </button>
+        <button type="button" id="photoToolPen">
+            ✏️ Ołówek
+        </button>
+        <button type="button" id="photoToolCircle">
+            ⭕ Okrąg
+        </button>
+        <button type="button" id="photoToolArrow">
+            ➡️ Strzałka
+        </button>
+        <button type="button" id="photoToolNumber">
+            🔢 Numer
+        </button>
+        <button type="button" id="photoToolText">
+            📝 Tekst
+        </button>
+        <label for="photoSketchColor">
+            Kolor:
+        </label>
+        <input type="color"
+               id="photoSketchColor"
+               value="#ff3030">
+        <button type="button" id="photoSketchUndo">
+            ↶ Cofnij
+        </button>
+        <button type="button" id="photoSketchClear">
+            🗑 Wyczyść
+        </button>
+        <button type="button"
+                id="photoSketchSave"
+                class="primary-button">
+            💾 Zapisz
+        </button>
+        <label class="photo-sketch-checkbox">
+            <input type="checkbox"
+                   id="photoSketchVisible"
+                   checked>
+            Pokaż szkic
+        </label>
+    </div>
+
+    <!-- ZDJĘCIE I PRZEZROCZYSTA WARSTWA -->
+    <div class="photo-sketch-stage">
+
+        <img id="photoDiscussionImage"
+             alt="Fotografia archiwalna">
+
+        <svg id="photoSketchLayer"
+             xmlns="http://www.w3.org/2000/svg"
+             viewBox="0 0 1000 1000"
+             preserveAspectRatio="none"
+             aria-label="Oznaczenia na fotografii">
+        </svg>
+
+    </div>
+
+    <p id="photoDiscussionDescription"></p>
+
+</div>
+
+            </div>
+
+            <!-- PRAWA STRONA: CZAT -->
+
+            <div class="photo-discussion-chat">
+			<div class="photo-discussion-chat-header">
+
+				<label for="photoDiscussionUser">
+					Piszesz jako:
+				</label>
+
+				<select id="photoDiscussionUser"></select>
+
+			</div>
+                <div id="photoDiscussionMessages"
+                     class="photo-discussion-messages">
+                </div>
+
+                <form id="photoDiscussionForm"
+                      class="photo-discussion-form">
+
+                    <textarea
+                        id="photoDiscussionInput"
+                        placeholder="Napisz wiadomość..."
+                        maxlength="2000"
+                        required></textarea>
+
+                    <button type="submit"
+                            id="photoDiscussionSend">
+                        Wyślij ➤
+                    </button>
+
+                </form>
+
+                <div id="photoDiscussionStatus"
+                     class="photo-discussion-status">
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+	<div id="personModal" class="modal-overlay" hidden>
+		<div class="modal-window">
+			<div class="modal-header">
+				<h2 id="personModalTitle">
+					Dodaj osobę
+				</h2>
+				<button type="button" id="closePersonModal">
+					✕
+				</button>
+			</div>
+			<form id="personForm">
+				<input type="hidden" id="personId">
+				<div class="form-grid">
+					<div>
+						<label>Imię</label>
+						<input id="personFirstName" required>
+					</div>
+					<div>
+						<label>Nazwisko</label>
+						<input id="personLastName" required>
+					</div>
+					<div>
+						<label>Nazwisko rodowe</label>
+						<input id="personMaidenName">
+					</div>
+					<div>
+						<label>Płeć</label>
+
+						<select id="personGender">
+							<option value="M">Mężczyzna</option>
+							<option value="F">Kobieta</option>
+							<option value="U">Nieznana</option>
+						</select>
+					</div>
+					<div>
+						<label>Data urodzenia</label>
+						<input id="personBirth">
+					</div>
+					<div>
+						<label>Miejsce urodzenia</label>
+						<input id="personBirthPlace">
+					</div>
+					<div>
+						<label>Data śmierci</label>
+						<input id="personDeath">
+					</div>
+					<div>
+						<label>Miejsce śmierci</label>
+						<input id="personDeathPlace">
+					</div>
+				</div>
+				<h3>Relacje rodzinne</h3>
+				<div class="form-grid">
+					<div>
+						<label>Ojciec</label>
+						<select id="personFather"></select>
+					</div>
+					<div>
+						<label>Matka</label>
+						<select id="personMother"></select>
+					</div>
+					<div>
+						<label>Małżonek</label>
+						<select id="personSpouse"></select>
+					</div>
+				</div>
+				<h3>Fotografie osoby</h3>
+				<div class="person-photo-editor">
+					<div class="profile-photo-editor">
+						<img
+							id="profilePhotoPreview"
+							alt="Zdjęcie profilowe"
+							hidden>
+						<div id="profilePhotoPlaceholder">
+							Brak zdjęcia profilowego
+						</div>
+						<label for="personProfilePhoto">
+							Zdjęcie profilowe
+						</label>
+						<input
+							type="file"
+							id="personProfilePhoto"
+							accept="image/jpeg,image/png,image/webp">
+						<button
+							type="button"
+							id="removeProfilePhotoBtn">
+							Usuń zdjęcie profilowe
+						</button>
+					</div>
+					<div class="additional-photos-editor">
+						<label for="personAdditionalPhotos">
+							Dodatkowe fotografie
+						</label>
+						<input
+							type="file"
+							id="personAdditionalPhotos"
+							accept="image/jpeg,image/png,image/webp"
+							multiple>
+						<div id="personPhotosGallery"
+							 class="person-photos-gallery"></div>
+					</div>
+				</div>
+				<h3>Notatki</h3>
+
+				<textarea
+					id="personNotes"
+					rows="5">
+				</textarea>
+
+				<div class="modal-actions">
+
+					<button
+						type="button"
+						id="deletePersonBtn"
+						class="danger-button">
+
+						Usuń osobę
+
+					</button>
+
+					<button
+						type="button"
+						id="cancelPersonBtn">
+
+						Anuluj
+
+					</button>
+
+					<button
+						type="submit"
+						class="primary-button">
+
+						Zapisz
+
+					</button>
+
+				</div>
+
+			</form>
+
+		</div>
+
+	</div>
+	<div id="kronikaOverlay" style="
+    display:none;
+    position:fixed;
+    inset:0;
+    background:#0009;
+    z-index:9999;
+    overflow:auto;
+    padding:20px;
+    box-sizing:border-box;
+">
+    <div class="kronika">
+        <div class="kronika-przyciski">
+            <button type="button" onclick="zamknijKronike()">
+                ← Powrót do osób
+            </button>
+            <button type="button" onclick="nowyArtykul()">
+                + Dodaj artykuł
+            </button>
+        </div>
+        <div class="kronika-naglowek">
+            <div class="kronika-podtytul">
+                Rodzinna kronika historyczna
+            </div>
+            <h1>KRONIKA RODU TUROŃ</h1>
+            <h2 id="kronikaOsoba"></h2>
+            <div class="kronika-podtytul">
+                Życie • Wspomnienia • Historia
+            </div>
+        </div>
+<!-- ===================================== -->
+<!-- NOWOCZESNY EDYTOR KRONIKI             -->
+<!-- ===================================== -->
+
+<div id="kronikaEdytor"
+     class="kronika-edytor"
+     style="display:none;">
+
+    <div class="editor-top">
+        <h3>✍️ Redakcja artykułu</h3>
+        <p>
+            Twórz historię rodzinną jak profesjonalny artykuł.
+        </p>
+    </div>
+
+    <!-- TYTUŁ ARTYKUŁU -->
+
+    <label for="kronikaTytul">
+        Tytuł artykułu
+    </label>
+
+    <input
+        type="text"
+        id="kronikaTytul"
+        maxlength="200"
+        placeholder="Wpisz tytuł swojej historii...">
+
+    <!-- PASEK NARZĘDZI -->
+
+    <div class="editor-toolbar">
+
+        <button type="button"
+                data-format="bold"
+                title="Pogrubienie">
+            <b>B</b>
+        </button>
+
+        <button type="button"
+                data-format="italic"
+                title="Kursywa">
+            <i>I</i>
+        </button>
+
+        <button type="button"
+                data-format="underline"
+                title="Podkreślenie">
+            <u>U</u>
+        </button>
+
+        <button type="button"
+                data-format="strikeThrough"
+                title="Przekreślenie">
+            <s>S</s>
+        </button>
+
+        <button type="button"
+                data-format="insertUnorderedList"
+                title="Lista punktowana">
+            ☷ Lista
+        </button>
+
+        <button type="button"
+                data-format="insertOrderedList"
+                title="Lista numerowana">
+            1. Lista
+        </button>
+
+        <label for="kronikaRozmiar">
+            Rozmiar:
+        </label>
+
+        <select id="kronikaRozmiar">
+            <option value="14">14 px</option>
+            <option value="16">16 px</option>
+            <option value="18" selected>18 px</option>
+            <option value="20">20 px</option>
+            <option value="24">24 px</option>
+            <option value="28">28 px</option>
+        </select>
+
+        <button type="button"
+                id="kronikaPodglad">
+            👁 Podgląd
+        </button>
+
+    </div>
+
+    <!-- GŁÓWNY OBSZAR EDYCJI -->
+
+    <div class="editor-layout">
+
+        <div>
+
+            <div id="kronikaBloki"
+                 class="editor-blocks">
+            </div>
+
+            <!-- DODAWANIE BLOKÓW -->
+
+            <div class="editor-add">
+
+                <button type="button"
+                        data-add="text">
+                    + Akapit
+                </button>
+
+                <button type="button"
+                        data-add="heading">
+                    + Nagłówek
+                </button>
+
+                <button type="button"
+                        data-add="quote">
+                    + Cytat
+                </button>
+
+                <button type="button"
+                        id="kronikaDodajZdjecie">
+                    🖼 Dodaj zdjęcie
+                </button>
+
+            </div>
+
+            <input
+                type="file"
+                id="kronikaZdjecie"
+                accept="image/jpeg,image/png,image/webp"
+                hidden>
+
+        </div>
+
+        <!-- PANEL POMOCY -->
+
+        <aside class="editor-help">
+
+            <h4>📖 Wskazówki</h4>
+
+            <p>
+                Każdy fragment artykułu jest
+                osobnym blokiem.
+            </p>
+
+            <p>
+                Możesz dodawać nagłówki,
+                akapity, cytaty i fotografie.
+            </p>
+
+            <p>
+                Przyciski ↑ i ↓ zmieniają
+                kolejność bloków.
+            </p>
+
+            <p>
+                Zaznacz tekst, aby zmienić
+                jego formatowanie.
+            </p>
+
+            <p>
+                Fotografie możesz umieszczać
+                pomiędzy fragmentami historii.
+            </p>
+
+        </aside>
+
+    </div>
+
+    <!-- ZAPISYWANIE -->
+
+    <div class="kronika-przyciski">
+
+        <button type="button"
+                id="kronikaZapisz">
+            💾 Zapisz artykuł
+        </button>
+
+        <button type="button"
+                onclick="anulujArtykul()">
+            Anuluj
+        </button>
+
+    </div>
+
+</div>
+        <div id="kronikaArtykuly"></div>
+    </div>
+</div>
+
+<!-- =====================================
+     OKNO DODAWANIA POKREWIEŃSTWA
+===================================== -->
+
+<div id="relationshipModal" class="relationship-modal" hidden>
+
+    <div class="relationship-dialog">
+
+        <div class="relationship-header">
+            <h2>Dodaj powiązanie rodzinne</h2>
+
+            <button
+                type="button"
+                id="relationshipClose"
+                class="relationship-close"
+            >✕</button>
+        </div>
+
+        <div class="relationship-body">
+
+            <p id="relationshipPersonName"></p>
+
+            <label for="relationshipType">
+                Rodzaj pokrewieństwa
+            </label>
+
+            <select id="relationshipType">
+
+                <optgroup label="Najbliższa rodzina">
+                    <option value="father">Ojciec</option>
+                    <option value="mother">Matka</option>
+                    <option value="son">Syn</option>
+                    <option value="daughter">Córka</option>
+                    <option value="brother">Brat</option>
+                    <option value="sister">Siostra</option>
+                    <option value="spouse">Małżonek / małżonka</option>
+                </optgroup>
+
+                <optgroup label="Dalsza rodzina">
+                    <option value="grandfather">Dziadek</option>
+                    <option value="grandmother">Babcia</option>
+                    <option value="grandson">Wnuk</option>
+                    <option value="granddaughter">Wnuczka</option>
+                    <option value="uncle">Wujek / stryj</option>
+                    <option value="aunt">Ciocia / stryjenka</option>
+                    <option value="cousin">Kuzyn / kuzynka</option>
+                </optgroup>
+
+            </select>
+
+            <label for="relationshipMode">
+                Sposób dodania
+            </label>
+            <select id="relationshipMode">
+                <option value="new">Utwórz nową osobę</option>
+                <option value="existing">Połącz istniejącą osobę</option>
+            </select>
+            <div id="relationshipExistingBox" hidden>
+                <label for="relationshipExistingPerson">
+                    Wybierz osobę z bazy
+                </label>
+                <select id="relationshipExistingPerson"></select>
+            </div>
+        </div>
+        <div class="relationship-footer">
+            <button
+                type="button"
+                id="relationshipCancel"
+            >
+                Anuluj
+            </button>
+			<button
+				type="button"
+				id="relationshipConfirm"
+			>
+				Dalej
+			</button>
+        </div>
+    </div>
+
+</div>
+	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
