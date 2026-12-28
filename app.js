@@ -4926,7 +4926,7 @@ function openPersonForm(personId = null) {
 // PRZYCISK DODAJ OSOBĘ
 // =====================================
 
-document.getElementById("addPersonBtn")
+document.getElementById("addPersonFromList")
     .addEventListener("click", () => {
 
         if (!familyData) {
