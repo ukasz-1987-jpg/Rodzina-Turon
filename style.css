@@ -3458,29 +3458,428 @@ textarea {
 }
 .tree-relationship-btn {
     position: absolute;
-
-    top: 8px;
-    right: 8px;
-
-    width: 28px;
-    height: 28px;
-
+    top: 6px;
+    right: 6px;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
     border-radius: 50%;
-
     background: #fff;
     border: 1px solid #cbd5e1;
-
     color: #3c5f91;
-
-    font-size: 20px;
+    font-size: 13px;
     line-height: 1;
-
     cursor: pointer;
-
     z-index: 5;
 }
 
 .tree-relationship-btn:hover {
     background: #3c5f91;
     color: white;
+}
+/* =====================================
+   PRZYCISK MAŁŻONKA
+===================================== */
+
+.tree-spouse-btn {
+    position: absolute;
+    bottom: -13px;
+    right: 12px;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: white;
+    border: 1px solid #d7a0b0;
+    border-radius: 50%;
+    color: #b94b68;
+    font-size: 13px;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.tree-spouse-btn:hover,
+.tree-spouse-btn.active {
+    background: #b94b68;
+    color: white;
+}
+
+/* LINIA MAŁŻEŃSTWA */
+
+.tree-line.spouse {
+    stroke: #b94b68;
+    stroke-width: 2.5;
+    stroke-dasharray: 5 4;
+}
+/* =====================================
+   KOMPAKTOWE OKNO EDYCJI OSOBY
+===================================== */
+
+/* Główne okno */
+#personModal .modal-window {
+    width: 680px;
+    max-width: 95vw;
+    max-height: 90vh;
+    padding: 18px 22px;
+    border-radius: 12px;
+}
+
+/* Nagłówek */
+#personModal .modal-header {
+    margin-bottom: 12px;
+}
+
+#personModal .modal-header h2 {
+    font-size: 23px;
+}
+
+/* Dwie kolumny formularza */
+#personModal .form-grid {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 14px;
+    row-gap: 8px;
+}
+
+/* Etykiety */
+#personModal #personForm label {
+    font-size: 12px;
+    margin-bottom: 3px;
+}
+
+/* Pola formularza */
+#personModal #personForm input:not([type="file"]):not([type="hidden"]),
+#personModal #personForm select {
+    height: 36px;
+    padding: 5px 9px;
+    font-size: 13px;
+    border-radius: 6px;
+}
+
+/* Nagłówki sekcji */
+#personModal #personForm h3 {
+    margin-top: 14px;
+    margin-bottom: 9px;
+    font-size: 14px;
+}
+
+/* Fotografie */
+#personModal .person-photo-editor {
+    gap: 15px;
+}
+
+#personModal #profilePhotoPreview,
+#personModal #profilePhotoPlaceholder {
+    width: 90px;
+    height: 110px;
+}
+
+/* Mniejsze odstępy w sekcji fotografii */
+#personModal .profile-photo-editor,
+#personModal .additional-photos-editor {
+    gap: 7px;
+}
+
+/* Wybór plików */
+#personModal input[type="file"] {
+    font-size: 12px;
+    max-width: 100%;
+}
+
+/* Notatki */
+#personModal #personNotes {
+    min-height: 75px;
+    height: 75px;
+    padding: 8px;
+    font-size: 13px;
+}
+
+/* Przyciski na dole */
+#personModal .modal-actions {
+    margin-top: 12px;
+    gap: 8px;
+}
+
+#personModal .modal-actions button {
+    padding: 7px 12px;
+    font-size: 12px;
+}
+
+/* Mniejsze ekrany */
+@media (max-width: 600px) {
+    #personModal .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #personModal .modal-window {
+        padding: 14px;
+    }
+}
+/* =====================================
+   KOMPAKTOWY FORMULARZ DOKUMENTÓW
+===================================== */
+
+/* Główne okno */
+#documentFormContainer {
+    max-width: 760px;
+    padding: 18px 22px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+}
+
+/* Nagłówek */
+#documentFormContainer h3 {
+    font-size: 17px;
+    margin: 0 0 10px;
+}
+
+/* Układ dwukolumnowy */
+#documentForm {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 16px;
+}
+
+#documentForm label {
+    grid-column: span 1;
+}
+
+#documentForm input,
+#documentForm select,
+#documentForm textarea {
+    grid-column: span 1;
+}
+
+/* Informacja o folderze */
+#documentForm .document-folder-info {
+    grid-column: 1 / -1;
+    margin: 0 0 8px;
+    font-size: 12px;
+}
+
+/* Etykiety */
+#documentForm label {
+    font-size: 12px;
+    margin-top: 3px;
+    font-weight: 600;
+}
+
+/* Pola */
+#documentForm input,
+#documentForm select {
+    height: 36px;
+    padding: 6px 9px;
+    font-size: 13px;
+    border-radius: 6px;
+}
+
+/* Opis */
+#documentForm textarea {
+    min-height: 70px;
+    height: 70px;
+    font-size: 13px;
+    padding: 8px;
+}
+
+/* Przyciski */
+#documentForm button {
+    padding: 8px 14px;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+/* Mniejsze ekrany */
+@media (max-width: 650px) {
+    #documentForm {
+        grid-template-columns: 1fr;
+    }
+}
+#documentForm .document-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+#documentForm .document-field label {
+    margin: 0;
+}
+
+#documentForm .document-field input,
+#documentForm .document-field select,
+#documentForm .document-field textarea {
+    width: 100%;
+}
+/* =====================================
+   NOTATKI GENEALOGICZNE
+===================================== */
+
+#noteFolderFormContainer,
+#noteFormContainer {
+    max-width: 760px;
+    padding: 18px 22px;
+    margin-bottom: 15px;
+    background: white;
+    border: 1px solid #dedbd3;
+    border-radius: 10px;
+}
+
+#noteFolderFormContainer[hidden],
+#noteFormContainer[hidden] {
+    display: none !important;
+}
+
+#noteFolderForm,
+#noteForm {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+#noteFormContainer h3 {
+    margin: 0 0 12px;
+    font-size: 17px;
+}
+
+#noteFolderForm label,
+#noteForm label {
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 5px;
+}
+
+#noteFolderForm input,
+#noteForm input,
+#noteForm select {
+    height: 36px;
+    padding: 6px 9px;
+    border: 1px solid #ccd3da;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+#noteForm textarea {
+    min-height: 150px;
+    padding: 10px;
+    font-size: 13px;
+}
+
+#notesList .archive-tile p {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #64748b;
+    overflow-wrap: anywhere;
+}
+
+#notesList .archive-tile {
+    min-height: 190px;
+}
+/* =====================================
+   OKNO POWIĄZAŃ MATERIAŁÓW
+===================================== */
+
+.material-links-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 12000;
+    background: rgba(20, 35, 50, 0.65);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.material-links-overlay[hidden] {
+    display: none !important;
+}
+
+.material-links-dialog {
+    width: 520px;
+    max-width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.material-links-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.material-links-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+#materialPersonSearch {
+    width: 100%;
+    padding: 10px;
+    margin: 15px 0;
+    border: 1px solid #ccd3da;
+    border-radius: 7px;
+}
+
+.material-persons-list {
+    max-height: 350px;
+    overflow-y: auto;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.material-persons-list label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.material-links-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.linked-material-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+
+    padding: 10px;
+    margin-bottom: 8px;
+
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+}
+
+.linked-material-item strong {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.linked-material-item button {
+    padding: 6px 10px;
+    font-size: 12px;
+    border: 1px solid #ccd3da;
+    border-radius: 6px;
+    background: white;
+}
+/* =====================================
+   UKRYCIE ZBĘDNYCH ELEMENTÓW DRZEWA
+===================================== */
+
+#tree .tree-controls {
+    display: none !important;
 }

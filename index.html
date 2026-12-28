@@ -33,7 +33,20 @@
 		<button type="button" id="openDatabaseBtn">
 			📂 Otwórz bazę
 		</button>
+		<input
+			type="file"
+			id="firefoxDatabaseInput"
+			accept=".json,application/json"
+			hidden
+		>
 
+		<button
+			type="button"
+			id="firefoxSaveDatabaseBtn"
+			hidden
+		>
+			💾 Pobierz Family.json
+		</button>
 		<span id="databaseStatus">
 			Baza nieotwarta
 		</span>
@@ -143,20 +156,6 @@
 						</button>
 					</div>
                     <div class="tree-controls">
-					<button
-						type="button"
-						id="addPersonBtn"
-						class="primary-button">
-
-						+ Dodaj osobę
-
-					</button>
-                        <select id="treeView">
-                            <option value="ancestors">Przodkowie</option>
-                            <option value="descendants">Potomkowie</option>
-                            <option value="family">Drzewo rodzinne</option>
-                        </select>
-
                     </div>
                 </div>
                 <div class="tree-layout">
@@ -191,6 +190,7 @@
                             </button>
                         </div>
                         <div class="details-tabs">
+						
                             <button type="button" class="detail-tab active"
                                     data-tab="info">
                                 Informacje
@@ -211,6 +211,12 @@
                                     data-tab="personDocuments">
                                 Dokumenty
                             </button>
+							<button
+								type="button"
+								class="detail-tab"
+								data-tab="personPlaces">
+								Miejsca
+							</button>
                         </div>
                         <div class="details-content">
                             <div id="info" class="tab-content active">
@@ -236,21 +242,42 @@
                                 <h3>Oś życia</h3>
                                 <p>Wydarzenia z życia wybranej osoby.</p>
                             </div>
-                            <div id="personNotes" class="tab-content">
-                                <h3>Notatki genealogiczne</h3>
-                                <textarea placeholder="Tutaj pojawią się notatki..."></textarea>
-                            </div>
-                            <div id="personPhotos" class="tab-content">
-                                <h3>Zdjęcia</h3>
-                                <p>Galeria zdjęć wybranej osoby.</p>
-                            </div>
-                            <div id="personDocuments" class="tab-content">
-                                <h3>Dokumenty</h3>
-                                <p>Dokumenty powiązane z wybraną osobą.</p>
-                            </div>
-                        </div>
-                    </aside>
-                </div>
+						<div id="personNotes" class="tab-content">
+
+							<h3>Notatki genealogiczne</h3>
+
+							<textarea
+								placeholder="Tutaj pojawią się notatki...">
+							</textarea>
+
+							<!-- NOTATKI POWIĄZANE Z OSOBĄ -->
+							<div id="linkedPersonNotes"></div>
+
+						</div>
+				<div id="personPhotos" class="tab-content">
+					<h3>Zdjęcia</h3>
+					<p>Galeria zdjęć wybranej osoby.</p>
+					<!-- ZDJĘCIA POWIĄZANE Z OSOBĄ -->
+					<div id="linkedPersonPhotos"></div>
+
+				</div>
+		<div id="personDocuments" class="tab-content">
+			<h3>Dokumenty</h3>
+			<p>Dokumenty powiązane z wybraną osobą.</p>
+			<!-- DOKUMENTY POWIĄZANE Z OSOBĄ -->
+			<div id="linkedPersonDocuments"></div>
+		</div>
+		<!-- =====================================
+     MIEJSCA POWIĄZANE Z OSOBĄ
+===================================== -->
+
+			<div id="personPlaces" class="tab-content">
+				<h3>Miejsca i mapy</h3>
+				<div id="linkedPersonPlaces"></div>
+			</div>
+			</div>
+		</aside>
+	</div>
             </section>
             <!-- POZOSTAŁE ZAKŁADKI -->
 		<section id="people" class="page-section">
@@ -662,24 +689,23 @@
     <div id="documentFormContainer" hidden>
         <h3>Dodaj nowy dokument</h3>
         <form id="documentForm">
-		<p class="document-folder-info">
-			Folder:
-			<strong id="currentDocumentFolder">
-				Archiwum główne
-			</strong>
-		</p>
-            <label>Nazwa dokumentu</label>
-            <input type="text" id="documentName" required>
-            <label>Typ dokumentu</label>
-            <select id="documentType">
-                <option>Akt urodzenia</option>
-                <option>Akt małżeństwa</option>
-                <option>Akt zgonu</option>
-                <option>Dokument wojskowy</option>
-                <option>Mapa</option>
-                <option>Fotografia</option>
-                <option>Inny</option>
-            </select>
+			<div class="document-field">
+				<label for="documentName">Nazwa dokumentu</label>
+				<input type="text" id="documentName" required>
+			</div>
+
+			<div class="document-field">
+				<label for="documentType">Typ dokumentu</label>
+				<select id="documentType">
+					<option>Akt urodzenia</option>
+					<option>Akt małżeństwa</option>
+					<option>Akt zgonu</option>
+					<option>Dokument wojskowy</option>
+					<option>Mapa</option>
+					<option>Fotografia</option>
+					<option>Inny</option>
+				</select>
+			</div>
             <label>Data</label>
             <input type="text" id="documentDate">
             <label>Miejscowość</label>
@@ -836,10 +862,87 @@
         class="archive-grid">
     </div>
 </section>
-            <section id="notes" class="page-section">
-                <h2>Notatki</h2>
-                <p>Notatnik badań genealogicznych.</p>
-            </section>
+<section id="notes" class="page-section">
+
+    <div class="section-toolbar">
+        <h2>Notatki genealogiczne</h2>
+
+        <div class="archive-toolbar">
+            <button type="button" id="addNoteFolderBtn">
+                📁 Nowy folder
+            </button>
+
+            <button type="button"
+                    id="addNoteBtn"
+                    class="primary-button">
+                + Dodaj notatkę
+            </button>
+        </div>
+    </div>
+
+    <div class="archive-navigation">
+        <button type="button" id="noteBackBtn">
+            ← Wstecz
+        </button>
+
+        <div id="noteBreadcrumbs"
+             class="archive-breadcrumbs"></div>
+    </div>
+
+    <div class="archive-search">
+        <input
+            type="search"
+            id="noteSearchInput"
+            placeholder="Szukaj notatek w folderze...">
+    </div>
+
+    <div id="noteFolderFormContainer" hidden>
+        <form id="noteFolderForm">
+            <label for="noteFolderName">Nazwa folderu</label>
+            <input id="noteFolderName" required maxlength="100">
+
+            <div class="folder-form-actions">
+                <button type="submit" class="primary-button">
+                    Utwórz
+                </button>
+
+                <button type="button" id="cancelNoteFolderBtn">
+                    Anuluj
+                </button>
+            </div>
+        </form>
+    </div>
+    <div id="noteFormContainer" hidden>
+        <h3 id="noteFormTitle">Nowa notatka</h3>
+        <form id="noteForm">
+            <input type="hidden" id="noteId">
+            <label for="noteTitle">Tytuł notatki</label>
+            <input id="noteTitle" required maxlength="200">
+            <label for="noteDate">Data</label>
+            <input type="date" id="noteDate">
+            <label for="noteCategory">Kategoria</label>
+            <select id="noteCategory">
+                <option>Badania genealogiczne</option>
+                <option>Historia rodziny</option>
+                <option>Wspomnienia</option>
+                <option>Źródła archiwalne</option>
+                <option>Do sprawdzenia</option>
+                <option>Inne</option>
+            </select>
+            <label for="noteContent">Treść notatki</label>
+            <textarea id="noteContent" rows="8"></textarea>
+            <div class="folder-form-actions">
+                <button type="submit" class="primary-button">
+                    💾 Zapisz
+                </button>
+                <button type="button" id="cancelNoteBtn">
+                    Anuluj
+                </button>
+            </div>
+        </form>
+    </div>
+    <div id="notesList" class="archive-grid"></div>
+</section>
             <section id="timeline" class="page-section">
                 <h2>Oś czasu</h2>
                 <p>Chronologia historii rodziny.</p>
@@ -1409,7 +1512,42 @@
         <div id="kronikaArtykuly"></div>
     </div>
 </div>
+<!-- =====================================
+     POWIĄZANIA MATERIAŁÓW Z OSOBAMI
+===================================== -->
 
+<div id="materialLinksModal"
+     class="material-links-overlay"
+     hidden>
+    <div class="material-links-dialog">
+        <div class="material-links-header">
+            <h2>Powiąż materiał z osobami</h2>
+            <button type="button"
+                    id="closeMaterialLinks">
+                ✕
+            </button>
+        </div>
+        <p id="materialLinksTitle"></p>
+        <input
+            type="search"
+            id="materialPersonSearch"
+            placeholder="Szukaj osoby...">
+        <div id="materialPersonsList"
+             class="material-persons-list">
+        </div>
+        <div class="material-links-actions">
+            <button type="button"
+                    id="cancelMaterialLinks">
+                Anuluj
+            </button>
+            <button type="button"
+                    id="saveMaterialLinks"
+                    class="primary-button">
+                💾 Zapisz powiązania
+            </button>
+        </div>
+    </div>
+</div>
 <!-- =====================================
      OKNO DODAWANIA POKREWIEŃSTWA
 ===================================== -->

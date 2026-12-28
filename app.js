@@ -9,7 +9,7 @@
 // =====================================
 
 const menuButtons = document.querySelectorAll(".menu-item");
-
+let selectedMaterialPersonIds = new Set();
 menuButtons.forEach(button => {
     button.addEventListener("click", function() {
         document.querySelectorAll(".menu-item")
@@ -354,6 +354,16 @@ let genealogyFolder = null;
 let familyData = null;
 const openDatabaseBtn =
     document.getElementById("openDatabaseBtn");
+const firefoxDatabaseInput =
+    document.getElementById("firefoxDatabaseInput");
+
+const firefoxSaveDatabaseBtn =
+    document.getElementById("firefoxSaveDatabaseBtn");
+
+const supportsFolderAccess =
+    typeof window.showDirectoryPicker === "function";
+
+let firefoxDatabaseMode = false;
 const databaseStatus =
     document.getElementById("databaseStatus");
 
@@ -362,13 +372,10 @@ const databaseStatus =
 // =====================================
 
 openDatabaseBtn.addEventListener("click", async () => {
-    if (!window.showDirectoryPicker) {
-        alert(
-            "Edge nie udostępnia wyboru folderu " +
-            "w tym trybie uruchomienia."
-        );
-        return;
-    }
+	if (!supportsFolderAccess) {
+		firefoxDatabaseInput.click();
+		return;
+	}
     try {
         genealogyFolder = await window.showDirectoryPicker({
             mode: "readwrite"
@@ -418,6 +425,8 @@ currentPhotoFolderId = null;
 		await renderDocuments();
 		await renderPlaces();
 		await renderPhotoArchive();
+		currentNoteFolderId = null;
+		renderNotes();
 		// Wczytanie lokalnego czatu
 try {
     await loadChatDatabase();
@@ -458,10 +467,111 @@ try {
         alert("Nie udało się otworzyć bazy: " + error.message);
     }
 });
+firefoxDatabaseInput.addEventListener(
+    "change",
+async function(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        try {
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            if (
+                !parsed ||
+                typeof parsed !== "object" ||
+                Array.isArray(parsed) ||
+                !Array.isArray(parsed.documents) ||
+                !Array.isArray(parsed.persons)
+            ) {
+                throw new Error(
+                    "Nieprawidłowa struktura Family.json"
+                );
+            }
+            familyData = parsed;
+            familyData.folders ??= [];
+            familyData.photoFolders ??= [];
+            familyData.photoArchive ??= [];
+            familyData.mapFolders ??= [];
+            familyData.mapOverlays ??= [];
+            familyData.mapSketches ??= [];
+            familyData.photoSketches ??= [];
+            familyData.places ??= [];
+            familyData.kronikaArtykuly ??= [];
+            firefoxDatabaseMode = true;
+            currentArchiveFolderId = null;
+            currentPhotoFolderId = null;
+            currentMapFolderId = null;
+            selectedPersonId =
+                familyData.persons[0]?.id || null;
+            treeRootPersonId = selectedPersonId;
+            initialTreeRootId = selectedPersonId;
+            expandedParents.clear();
+            expandedSiblings.clear();
+            expandedDescendants.clear();
+            if (selectedPersonId) {
+                expandedParents.add(selectedPersonId);
+                expandedDescendants.add(selectedPersonId);
+            }
+            renderFamilyTree();
+            showSelectedPerson();
+            renderPeopleList();
+            await renderDocuments();
+            await renderPlaces();
+            await renderPhotoArchive();
+            requestAnimationFrame(() => {
+                fitTreeToView();
+            });
+            databaseStatus.textContent =
+                "Baza: " + file.name + " (Firefox)";
+            firefoxSaveDatabaseBtn.hidden = false;
+            alert(
+                "Baza genealogiczna została otwarta."
+            );
+        } catch (error) {
+            alert(
+                "Błąd otwierania bazy: " +
+                error.message
+            );
+        }
+        event.target.value = "";
+    }
+);
+function downloadFamilyJSON() {
+    if (!familyData) {
+        alert("Najpierw otwórz bazę.");
+        return;
+    }
+    const json = JSON.stringify(
+        familyData,
+        null,
+        4
+    );
+    const blob = new Blob(
+        [json],
+        { type: "application/json" }
+    );
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "Family.json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => {
+        URL.revokeObjectURL(url);
+    }, 1000);
+}
+firefoxSaveDatabaseBtn.addEventListener(
+    "click",
+    downloadFamilyJSON
+);
 	// =====================================
 	// ZAPISYWANIE FAMILY.JSON
 	// =====================================
 	async function saveFamilyJSON() {
+		if (firefoxDatabaseMode) {
+			downloadFamilyJSON();
+			return;
+		}
 		if (!genealogyFolder || !familyData) {
 			throw new Error("Najpierw otwórz bazę genealogiczną.");
 		}
@@ -962,7 +1072,15 @@ async function renderDocuments() {
         });
         const actions = document.createElement("div");
         actions.className = "archive-tile-actions";
-        actions.append(openButton, moveButton);
+		const linkButton = document.createElement("button");
+
+		linkButton.type = "button";
+		linkButton.textContent = "🔗 Osoby";
+
+		linkButton.addEventListener("click", () => {
+			openMaterialLinks("document", doc.id);
+		});
+        actions.append(openButton, linkButton, moveButton);
         tile.append(icon, title, details, actions);
         list.appendChild(tile);
     });
@@ -1641,7 +1759,15 @@ async function renderPhotoArchive() {
         moveButton.addEventListener("click", () => {
             moveArchivePhoto(photo.id);
         });
-        actions.append(openButton, moveButton);
+		const linkButton = document.createElement("button");
+
+		linkButton.type = "button";
+		linkButton.textContent = "🔗 Osoby";
+
+		linkButton.addEventListener("click", () => {
+			openMaterialLinks("photo", photo.id);
+		});
+        actions.append(openButton, linkButton, moveButton);
         tile.append(
             image,
             title,
@@ -2081,48 +2207,41 @@ async function renderPlaces() {
                 .toLocaleLowerCase("pl")
                 .includes(query)
         );
-
     places.forEach(place => {
-
         const tile = document.createElement("div");
         tile.className = "archive-tile";
-
         const icon = document.createElement("div");
         icon.className = "archive-icon";
         icon.textContent = "🗺️";
-
         const title = document.createElement("strong");
         title.textContent = place.name || "Bez nazwy";
-
         const details = document.createElement("small");
         details.textContent = [
             place.region,
             place.year
         ].filter(Boolean).join(" | ");
-
         const actions = document.createElement("div");
         actions.className = "archive-tile-actions";
-
         const open = document.createElement("button");
         open.type = "button";
         open.textContent = "Otwórz w pracowni";
-
         open.addEventListener("click", () => {
             openMapInWorkshop(place);
         });
-
         const move = document.createElement("button");
         move.type = "button";
         move.textContent = "Przenieś";
-
         move.addEventListener("click", () => {
             moveMapToFolder(place.id);
         });
-
-        actions.append(open, move);
-
+		const link = document.createElement("button");
+		link.type = "button";
+		link.textContent = "🔗 Osoby";
+		link.addEventListener("click", () => {
+			openMaterialLinks("place", place.id);
+		});
+        actions.append(open, link, move);
         tile.append(icon, title, details, actions);
-
         list.appendChild(tile);
     });
 
@@ -3373,6 +3492,633 @@ document.getElementById("mapBackBtn")
 
 document.getElementById("mapSearchInput")
     .addEventListener("input", renderPlaces);
+	// =====================================
+// NOTATKI GENEALOGICZNE
+// =====================================
+
+let currentNoteFolderId = null;
+
+function getNotes() {
+    if (!familyData) return [];
+
+    if (!Array.isArray(familyData.notes)) {
+        familyData.notes = [];
+    }
+
+    return familyData.notes;
+}
+
+function getNoteFolders() {
+    if (!familyData) return [];
+
+    if (!Array.isArray(familyData.noteFolders)) {
+        familyData.noteFolders = [];
+    }
+
+    return familyData.noteFolders;
+}
+
+function getNoteFolder(id) {
+    return getNoteFolders().find(folder => folder.id === id);
+}
+
+function getNoteFolderPath(id) {
+    const path = [];
+    const visited = new Set();
+
+    while (id && !visited.has(id)) {
+        visited.add(id);
+
+        const folder = getNoteFolder(id);
+        if (!folder) break;
+
+        path.unshift(folder);
+        id = folder.parentId || null;
+    }
+
+    return path;
+}
+
+function openNoteFolder(id) {
+    currentNoteFolderId = id;
+
+    document.getElementById("noteSearchInput").value = "";
+
+    renderNotes();
+}
+
+function renderNoteBreadcrumbs() {
+    const container =
+        document.getElementById("noteBreadcrumbs");
+
+    container.replaceChildren();
+
+    const root = document.createElement("button");
+    root.type = "button";
+    root.textContent = "Notatki";
+
+    root.addEventListener("click", () => {
+        openNoteFolder(null);
+    });
+
+    container.appendChild(root);
+
+    getNoteFolderPath(currentNoteFolderId).forEach(folder => {
+        const separator = document.createElement("span");
+        separator.textContent = " / ";
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = folder.name;
+
+        button.addEventListener("click", () => {
+            openNoteFolder(folder.id);
+        });
+
+        container.append(separator, button);
+    });
+
+    document.getElementById("noteBackBtn").disabled =
+        currentNoteFolderId === null;
+}
+
+// =====================================
+// WYŚWIETLANIE FOLDERÓW I NOTATEK
+// =====================================
+
+function renderNotes() {
+    const list = document.getElementById("notesList");
+
+    list.replaceChildren();
+    renderNoteBreadcrumbs();
+
+    if (!familyData) return;
+
+    const query = document.getElementById("noteSearchInput")
+        .value.trim().toLocaleLowerCase("pl");
+
+    const folders = getNoteFolders()
+        .filter(folder =>
+            (folder.parentId || null) === currentNoteFolderId
+        )
+        .filter(folder =>
+            folder.name.toLocaleLowerCase("pl").includes(query)
+        );
+
+    folders.forEach(folder => {
+        const tile = document.createElement("div");
+        tile.className = "archive-tile archive-folder";
+
+        const icon = document.createElement("div");
+        icon.className = "archive-icon";
+        icon.textContent = "📁";
+
+        const title = document.createElement("strong");
+        title.textContent = folder.name;
+
+        const actions = document.createElement("div");
+        actions.className = "archive-tile-actions";
+
+        const open = document.createElement("button");
+        open.type = "button";
+        open.textContent = "Otwórz";
+        open.onclick = () => openNoteFolder(folder.id);
+
+        const rename = document.createElement("button");
+        rename.type = "button";
+        rename.textContent = "Zmień nazwę";
+        rename.onclick = () => renameNoteFolder(folder.id);
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "Usuń";
+        remove.onclick = () => deleteNoteFolder(folder.id);
+
+        actions.append(open, rename, remove);
+        tile.append(icon, title, actions);
+        list.appendChild(tile);
+    });
+
+    const notes = getNotes()
+        .filter(note =>
+            (note.folderId || null) === currentNoteFolderId
+        )
+        .filter(note =>
+            (note.title || "").toLocaleLowerCase("pl").includes(query) ||
+            (note.content || "").toLocaleLowerCase("pl").includes(query)
+        );
+
+    notes.forEach(note => {
+        const tile = document.createElement("div");
+        tile.className = "archive-tile";
+
+        const icon = document.createElement("div");
+        icon.className = "archive-icon";
+        icon.textContent = "📝";
+
+        const title = document.createElement("strong");
+        title.textContent = note.title;
+
+        const details = document.createElement("small");
+        details.textContent =
+            [note.date, note.category].filter(Boolean).join(" | ");
+
+        const preview = document.createElement("p");
+        preview.textContent =
+            (note.content || "").slice(0, 150);
+
+        const actions = document.createElement("div");
+        actions.className = "archive-tile-actions";
+
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.textContent = "Otwórz";
+        edit.onclick = () => editNote(note.id);
+
+        const move = document.createElement("button");
+        move.type = "button";
+        move.textContent = "Przenieś";
+        move.onclick = () => moveNote(note.id);
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "Usuń";
+        remove.onclick = () => deleteNote(note.id);
+		const link = document.createElement("button");
+
+		link.type = "button";
+		link.textContent = "🔗 Osoby";
+
+		link.addEventListener("click", () => {
+			openMaterialLinks("note", note.id);
+		});
+        actions.append(edit, link, move, remove);
+        tile.append(icon, title, details, preview, actions);
+        list.appendChild(tile);
+    });
+
+    if (!folders.length && !notes.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "Ten folder jest pusty.";
+        list.appendChild(empty);
+    }
+}
+
+// =====================================
+// TWORZENIE FOLDERÓW
+// =====================================
+
+document.getElementById("addNoteFolderBtn")
+    .addEventListener("click", () => {
+        if (!familyData) {
+            alert("Najpierw otwórz bazę.");
+            return;
+        }
+
+        document.getElementById("noteFolderForm").reset();
+        document.getElementById("noteFolderFormContainer").hidden = false;
+    });
+
+document.getElementById("cancelNoteFolderBtn")
+    .addEventListener("click", () => {
+        document.getElementById("noteFolderFormContainer").hidden = true;
+    });
+
+document.getElementById("noteFolderForm")
+    .addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const name = document.getElementById("noteFolderName")
+            .value.trim();
+
+        if (!name || !familyData) return;
+
+        const folder = {
+            id: "NF_" + crypto.randomUUID(),
+            name,
+            parentId: currentNoteFolderId
+        };
+
+        getNoteFolders().push(folder);
+
+        try {
+            await saveFamilyJSON();
+
+            document.getElementById("noteFolderFormContainer").hidden = true;
+            renderNotes();
+        } catch (error) {
+            familyData.noteFolders.pop();
+            alert(error.message);
+        }
+    });
+
+// =====================================
+// EDYCJA FOLDERÓW
+// =====================================
+
+async function renameNoteFolder(id) {
+    const folder = getNoteFolder(id);
+    if (!folder) return;
+
+    const name = prompt("Nowa nazwa folderu:", folder.name);
+    if (name === null || !name.trim()) return;
+
+    const previous = folder.name;
+    folder.name = name.trim();
+
+    try {
+        await saveFamilyJSON();
+        renderNotes();
+    } catch (error) {
+        folder.name = previous;
+        alert(error.message);
+    }
+}
+
+async function deleteNoteFolder(id) {
+    const hasSubfolders = getNoteFolders().some(
+        folder => folder.parentId === id
+    );
+
+    const hasNotes = getNotes().some(
+        note => note.folderId === id
+    );
+
+    if (hasSubfolders || hasNotes) {
+        alert("Folder nie jest pusty.");
+        return;
+    }
+
+    if (!confirm("Usunąć folder?")) return;
+
+    const previous = [...getNoteFolders()];
+
+    familyData.noteFolders =
+        getNoteFolders().filter(folder => folder.id !== id);
+
+    try {
+        await saveFamilyJSON();
+        renderNotes();
+    } catch (error) {
+        familyData.noteFolders = previous;
+        alert(error.message);
+    }
+}
+
+// =====================================
+// TWORZENIE I EDYCJA NOTATEK
+// =====================================
+
+document.getElementById("addNoteBtn")
+    .addEventListener("click", () => {
+        if (!familyData) {
+            alert("Najpierw otwórz bazę.");
+            return;
+        }
+
+        document.getElementById("noteForm").reset();
+        document.getElementById("noteId").value = "";
+        document.getElementById("noteFormTitle").textContent =
+            "Nowa notatka";
+
+        document.getElementById("noteFormContainer").hidden = false;
+    });
+
+function editNote(id) {
+    const note = getNotes().find(item => item.id === id);
+    if (!note) return;
+
+    document.getElementById("noteId").value = note.id;
+    document.getElementById("noteTitle").value = note.title || "";
+    document.getElementById("noteDate").value = note.date || "";
+    document.getElementById("noteCategory").value =
+        note.category || "Inne";
+    document.getElementById("noteContent").value = note.content || "";
+
+    document.getElementById("noteFormTitle").textContent =
+        "Edytuj notatkę";
+
+    document.getElementById("noteFormContainer").hidden = false;
+}
+
+document.getElementById("cancelNoteBtn")
+    .addEventListener("click", () => {
+        document.getElementById("noteFormContainer").hidden = true;
+    });
+
+document.getElementById("noteForm")
+    .addEventListener("submit", async event => {
+        event.preventDefault();
+
+        if (!familyData) return;
+
+        const id = document.getElementById("noteId").value;
+
+        const previous = structuredClone(getNotes());
+
+        const note = {
+            id: id || "N_" + crypto.randomUUID(),
+            folderId: currentNoteFolderId,
+            title: document.getElementById("noteTitle").value.trim(),
+            date: document.getElementById("noteDate").value,
+            category: document.getElementById("noteCategory").value,
+            content: document.getElementById("noteContent").value
+        };
+
+        const index = getNotes().findIndex(item => item.id === id);
+
+        if (index >= 0) {
+            familyData.notes[index] = note;
+        } else {
+            getNotes().push(note);
+        }
+
+        try {
+            await saveFamilyJSON();
+
+            document.getElementById("noteFormContainer").hidden = true;
+            renderNotes();
+        } catch (error) {
+            familyData.notes = previous;
+            alert(error.message);
+        }
+    });
+
+// =====================================
+// USUWANIE I PRZENOSZENIE
+// =====================================
+
+async function deleteNote(id) {
+    if (!confirm("Usunąć notatkę?")) return;
+    const previous = [...getNotes()];
+    familyData.notes = getNotes().filter(note => note.id !== id);
+    try {
+        await saveFamilyJSON();
+        renderNotes();
+    } catch (error) {
+        familyData.notes = previous;
+        alert(error.message);
+    }
+}
+async function moveNote(id) {
+    const note = getNotes().find(item => item.id === id);
+    if (!note) return;
+    const folders = getNoteFolders();
+    const choices = [
+        { id: null, label: "Notatki główne" },
+        ...folders.map(folder => ({
+            id: folder.id,
+            label: [
+                ...getNoteFolderPath(folder.parentId).map(f => f.name),
+                folder.name
+            ].join(" / ")
+        }))
+    ];
+    const answer = prompt(
+        "Wybierz numer folderu:\n" +
+        choices.map((c, i) => `${i}: ${c.label}`).join("\n")
+    );
+    if (answer === null) return;
+    const index = Number(answer);
+    if (!Number.isInteger(index) || !choices[index]) {
+        alert("Nieprawidłowy numer.");
+        return;
+    }
+    const previous = note.folderId;
+    note.folderId = choices[index].id;
+    try {
+        await saveFamilyJSON();
+        renderNotes();
+    } catch (error) {
+        note.folderId = previous;
+        alert(error.message);
+    }
+}
+
+// =====================================
+// NAWIGACJA
+// =====================================
+
+document.getElementById("noteBackBtn")
+    .addEventListener("click", () => {
+        if (!currentNoteFolderId) return;
+
+        const folder = getNoteFolder(currentNoteFolderId);
+
+        openNoteFolder(folder?.parentId || null);
+    });
+
+document.getElementById("noteSearchInput")
+    .addEventListener("input", renderNotes);
+	// =====================================
+// POWIĄZANIA MATERIAŁÓW Z OSOBAMI
+// =====================================
+
+let activeMaterialType = null;
+let activeMaterialId = null;
+
+const materialCollections = {
+    note: "notes",
+    document: "documents",
+    photo: "photoArchive",
+    place: "places"
+};
+
+function getMaterialCollection(type) {
+
+    if (!familyData) return [];
+
+    const key = materialCollections[type];
+
+    if (!key) return [];
+
+    if (!Array.isArray(familyData[key])) {
+        familyData[key] = [];
+    }
+
+    return familyData[key];
+}
+
+function getMaterial(type, id) {
+
+    return getMaterialCollection(type)
+        .find(item => item.id === id);
+}
+
+function getMaterialTitle(type, item) {
+
+    if (type === "note") {
+        return item.title || "Notatka";
+    }
+
+    return item.name || "Bez nazwy";
+}
+
+// =====================================
+// OTWIERANIE OKNA
+// =====================================
+
+function openMaterialLinks(type, id) {
+
+    if (!familyData) {
+        alert("Najpierw otwórz bazę.");
+        return;
+    }
+    const material = getMaterial(type, id);
+    if (!material) return;
+    activeMaterialType = type;
+    activeMaterialId = id;
+    document.getElementById(
+        "materialLinksTitle"
+    ).textContent = getMaterialTitle(type, material);
+    document.getElementById(
+        "materialPersonSearch"
+    ).value = "";
+    renderMaterialPersons();
+    document.getElementById(
+        "materialLinksModal"
+    ).hidden = false;
+}
+
+// =====================================
+// LISTA OSÓB
+// =====================================
+
+function renderMaterialPersons() {
+
+    const list = document.getElementById(
+        "materialPersonsList"
+    );
+    list.replaceChildren();
+    const material = getMaterial(
+        activeMaterialType,
+        activeMaterialId
+    );
+    if (!material) return;
+const selectedIds = selectedMaterialPersonIds;
+    const query = document.getElementById(
+        "materialPersonSearch"
+    ).value.trim().toLocaleLowerCase("pl");
+    const persons = [...getPersons()]
+        .sort((a, b) =>
+            getFullName(a).localeCompare(
+                getFullName(b), "pl"
+            )
+        );
+    persons.forEach(person => {
+        const name = getFullName(person);
+        if (
+            !name.toLocaleLowerCase("pl").includes(query)
+        ) {
+            return;
+        }
+        const label = document.createElement("label");
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = person.id;
+        checkbox.checked = selectedIds.has(person.id);
+		checkbox.addEventListener("change", () => {
+			if (checkbox.checked) {
+				selectedMaterialPersonIds.add(person.id);
+			} else {
+				selectedMaterialPersonIds.delete(person.id);
+			}
+		});
+        const text = document.createElement("span");
+        text.textContent = name;
+        label.append(checkbox, text);
+        list.appendChild(label);
+    });
+}
+
+// =====================================
+// ZAMYKANIE OKNA
+// =====================================
+
+function closeMaterialLinks() {
+
+    document.getElementById(
+        "materialLinksModal"
+    ).hidden = true;
+    activeMaterialType = null;
+    activeMaterialId = null;
+}
+document.getElementById("closeMaterialLinks")
+    .addEventListener("click", closeMaterialLinks);
+document.getElementById("cancelMaterialLinks")
+    .addEventListener("click", closeMaterialLinks);
+document.getElementById("materialPersonSearch")
+    .addEventListener("input", renderMaterialPersons);
+
+// =====================================
+// ZAPIS POWIĄZAŃ
+// =====================================
+
+document.getElementById("saveMaterialLinks")
+    .addEventListener("click", async () => {
+        const material = getMaterial(
+            activeMaterialType,
+            activeMaterialId
+        );
+        if (!material) return;
+        const previous = [
+            ...(material.personIds || [])
+        ];
+		const selected = [...selectedMaterialPersonIds];
+        material.personIds = selected;
+        try {
+            await saveFamilyJSON();
+            closeMaterialLinks();
+            showSelectedPerson();
+            alert("Powiązania zostały zapisane.");
+        } catch (error) {
+            material.personIds = previous;
+            alert(
+                "Błąd zapisu powiązań: " +
+                error.message
+            );
+        }
+    });
 // =====================================
 // GENEALOGIA - OSOBY I RELACJE
 // =====================================
@@ -3390,18 +4136,15 @@ const expandedParents = new Set();
 const expandedSiblings = new Set();
 // Rozwinięte gałęzie potomków
 const expandedDescendants = new Set();
+const expandedSpouses = new Set();
 const treePersons =
     document.getElementById("treePersons");
-
 const treeConnections =
     document.getElementById("treeConnections");
-
 const personModal =
     document.getElementById("personModal");
-
 const personForm =
     document.getElementById("personForm");
-
 
 // =====================================
 // POBIERANIE OSÓB
@@ -3475,12 +4218,14 @@ function toggleTreeBranch(personId, type) {
         oldX = cardRect.left - workspaceRect.left;
         oldY = cardRect.top - workspaceRect.top;
     }
-    const expanded =
+const expanded =
     type === "parents"
         ? expandedParents
         : type === "descendants"
             ? expandedDescendants
-            : expandedSiblings;
+            : type === "spouses"
+                ? expandedSpouses
+                : expandedSiblings;
     if (expanded.has(personId)) {
         expanded.delete(personId);
     } else {
@@ -3516,14 +4261,33 @@ function toggleTreeBranch(personId, type) {
 // =====================================
 function getSpouse(personId) {
     const person = getPerson(personId);
-
     if (!person) return null;
-
     const spouseId = person.spouseIds?.[0];
-
     return spouseId ? getPerson(spouseId) : null;
 }
+// =====================================
+// POBIERANIE WSZYSTKICH MAŁŻONKÓW
+// =====================================
+function getSpouses(personId) {
 
+    const person = getPerson(personId);
+    if (!person) return [];
+    const spouseIds = new Set(person.spouseIds || []);
+    // Uwzględnij również powiązania zapisane
+    // tylko po stronie drugiej osoby.
+    getPersons().forEach(other => {
+        if (
+            other.id !== personId &&
+            other.spouseIds?.includes(personId)
+        ) {
+            spouseIds.add(other.id);
+        }
+    });
+    spouseIds.delete(personId);
+    return [...spouseIds]
+        .map(id => getPerson(id))
+        .filter(Boolean);
+}
 // =====================================
 // PEŁNE NAZWISKO
 // =====================================
@@ -4569,6 +5333,7 @@ function calculateTreeLayout(rootId) {
     const positions = new Map();
     const edges = [];
     const visible = getVisibleTreePersons(rootId);
+	const spouseLinks = [];
     const CARD_STEP =
         TREE_CARD_WIDTH + TREE_COLUMN_GAP;
     const ROW_STEP =
@@ -4692,10 +5457,38 @@ function calculateTreeLayout(rootId) {
             }
         });
     });
-    return {
-        positions,
-        edges
-    };
+	// =====================================
+// POZYCJONOWANIE MAŁŻONKÓW
+// =====================================
+const spouseGap = 35;
+const occupied = new Set(positions.keys());
+const originalPositions = [...positions.entries()];
+originalPositions.forEach(([personId, position]) => {
+    if (!expandedSpouses.has(personId)) return;
+    const spouses = getSpouses(personId);
+    spouses.forEach((spouse, index) => {
+        if (occupied.has(spouse.id)) return;
+        const spouseX =
+            position.x +
+            (index + 1) *
+            (TREE_CARD_WIDTH + spouseGap);
+        positions.set(spouse.id, {
+            x: spouseX,
+            y: position.y,
+            generation: position.generation
+        });
+        occupied.add(spouse.id);
+        spouseLinks.push({
+            childId: personId,
+            parentId: spouse.id,
+            role: "spouse"
+        });
+    });
+});
+	return {
+		positions,
+		edges: [...edges, ...spouseLinks]
+	};
 }
 
 // =====================================
@@ -5110,7 +5903,37 @@ function renderFamilyTree() {
 		});
 
 		card.appendChild(relationshipButton);
-		
+// =====================================
+// PRZYCISK POKAZYWANIA MAŁŻONKA
+// =====================================
+if (
+    view === "ancestors" &&
+    getSpouses(personId).length > 0
+) {
+    const spouseButton =
+        document.createElement("button");
+    spouseButton.type = "button";
+    spouseButton.className = "tree-spouse-btn";
+    spouseButton.textContent = "♥";
+    spouseButton.title =
+        "Pokaż / ukryj małżonka";
+    spouseButton.classList.toggle(
+        "active",
+        expandedSpouses.has(personId)
+    );
+    spouseButton.addEventListener(
+        "click",
+        event => {
+            event.stopPropagation();
+
+            toggleTreeBranch(
+                personId,
+                "spouses"
+            );
+        }
+    );
+    card.appendChild(spouseButton);
+}
 		// Wyróżnienie rodzeństwa rozwiniętego w drzewie
 		const isSiblingCard =
 			personId !== treeRootPersonId &&
@@ -5303,6 +6126,26 @@ edges.forEach(edge => {
     const child = positions.get(edge.childId);
     const parent = positions.get(edge.parentId);
     if (!child || !parent) return;
+	if (edge.role === "spouse") {
+    const path = document.createElementNS(
+        SVG_NS,
+        "path"
+    );
+    const x1 = child.x + TREE_CARD_WIDTH;
+    const y1 = child.y + TREE_CARD_HEIGHT / 2;
+    const x2 = parent.x;
+    const y2 = parent.y + TREE_CARD_HEIGHT / 2;
+    path.setAttribute(
+        "d",
+        `M ${x1} ${y1} L ${x2} ${y2}`
+    );
+    path.setAttribute(
+        "class",
+        "tree-line spouse"
+    );
+    treeConnections.appendChild(path);
+    return;
+}
     let d;
     if (view === "family" || view === "descendants") {
         // Połączenia pionowe
@@ -5371,10 +6214,103 @@ edges.forEach(edge => {
 // =====================================
 let detailPhotoURL = null;
 let detailPhotoRequestId = 0;
+// =====================================
+// MATERIAŁY POWIĄZANE Z OSOBĄ
+// =====================================
+
+function renderLinkedMaterials(personId) {
+
+    const groups = [
+        {
+            type: "note",
+            container: "linkedPersonNotes"
+        },
+        {
+            type: "photo",
+            container: "linkedPersonPhotos"
+        },
+        {
+            type: "document",
+            container: "linkedPersonDocuments"
+        },
+        {
+            type: "place",
+            container: "linkedPersonPlaces"
+        }
+    ];
+
+    groups.forEach(group => {
+
+        const container = document.getElementById(
+            group.container
+        );
+
+        if (!container) return;
+
+        container.replaceChildren();
+
+        const materials = getMaterialCollection(group.type)
+            .filter(item =>
+                (item.personIds || []).includes(personId)
+            );
+
+        if (!materials.length) {
+            container.textContent =
+                "Brak powiązanych materiałów.";
+            return;
+        }
+
+        materials.forEach(item => {
+
+            const row = document.createElement("div");
+            row.className = "linked-material-item";
+
+            const title = document.createElement("strong");
+            title.textContent =
+                getMaterialTitle(group.type, item);
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = "Otwórz";
+
+            button.addEventListener("click", () => {
+
+                if (group.type === "note") {
+                    document.querySelector(
+                        '.menu-item[data-section="notes"]'
+                    ).click();
+
+                    openNoteFolder(item.folderId || null);
+                    editNote(item.id);
+                }
+
+                if (group.type === "photo") {
+                    openArchivePhoto(item);
+                }
+
+                if (group.type === "document") {
+                    openArchiveDocument(item);
+                }
+
+                if (group.type === "place") {
+                    document.querySelector(
+                        '.menu-item[data-section="places"]'
+                    ).click();
+
+                    openMapInWorkshop(item);
+                }
+            });
+
+            row.append(title, button);
+            container.appendChild(row);
+        });
+    });
+}
 function showSelectedPerson() {
 
     const person = getPerson(selectedPersonId);
     if (!person) return;
+	renderLinkedMaterials(person.id);
     const name = getFullName(person);
     const dates =
         (person.birth || "?") +
