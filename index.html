@@ -24,8 +24,8 @@
             <span class="logo-icon">🌳</span>
 
             <div>
-                <h1>Rodzina Turoń</h1>
-                <p>Historia naszej rodziny</p>
+                <h1 id="siteTitle">Rodzina Turoń</h1>
+				<p id="siteSubtitle">Historia naszej rodziny</p>
             </div>
         </div>
 
@@ -55,18 +55,18 @@
                 id="searchInput"
                 placeholder="Szukaj osoby, miejsca, dokumentu..."
             >
-
-            <button type="button" title="Ustawienia">⚙</button>
-
+            <button
+				type="button"
+				id="siteSettingsBtn"
+				title="Ustawienia aplikacji"
+				aria-label="Ustawienia aplikacji">
+				⚙
+			</button>
         </div>
-
     </header>
-
-
     <!-- GŁÓWNY UKŁAD -->
 
     <div class="app-container">
-
 
         <!-- MENU BOCZNE -->
 
@@ -155,13 +155,19 @@
 							↺
 						</button>
 					</div>
-<div class="tree-controls">
-    <select id="treeView">
-        <option value="ancestors">Przodkowie</option>
-        <option value="descendants">Potomkowie</option>
-        <option value="family">Rodzina</option>
-    </select>
-</div>
+			<div class="tree-controls">
+				<select id="treeView">
+					<option value="ancestors">
+						Przodkowie
+					</option>
+					<option value="descendants">
+						Potomkowie
+					</option>
+					<option value="family">
+						Rodzina
+					</option>
+				</select>
+			</div>
                 </div>
                 <div class="tree-layout">
 
@@ -337,7 +343,13 @@
     >
         🗺️ Pracownia map
     </button>
-
+	<button
+		type="button"
+		id="mapFullscreenBtn"
+		class="map-fullscreen-btn"
+		title="Pełny ekran">
+		⛶
+	</button>
 </div>
     <div class="maps-layout">
 
@@ -352,283 +364,231 @@
                 <button type="button" id="addMapFolderBtn">
                     + Folder
                 </button>
-
                 <button
                     type="button"
                     id="addPlaceBtn"
                     class="primary-button">
                     + Dodaj mapę
                 </button>
-
             </div>
 
             <div class="archive-navigation">
-
                 <button type="button" id="mapBackBtn">
                     ← Wstecz
                 </button>
-
                 <div
                     id="mapBreadcrumbs"
                     class="archive-breadcrumbs">
                 </div>
-
             </div>
-
             <div class="archive-search">
                 <input
                     type="search"
                     id="mapSearchInput"
                     placeholder="Szukaj map...">
             </div>
-
             <!-- FORMULARZ FOLDERU -->
 
             <div id="mapFolderFormContainer" hidden>
-
                 <form id="mapFolderForm">
-
                     <label for="mapFolderName">
                         Nazwa folderu
                     </label>
-
                     <input
                         id="mapFolderName"
                         maxlength="100"
                         required>
-
                     <button type="submit">
                         Utwórz
                     </button>
-
                     <button
                         type="button"
                         id="cancelMapFolderBtn">
                         Anuluj
                     </button>
-
                 </form>
-
             </div>
-
             <!-- FORMULARZ MAPY -->
-
             <div id="placeFormContainer" hidden>
-
                 <h3>Dodaj mapę historyczną</h3>
-
                 <form id="placeForm">
-
                     <label>Nazwa mapy</label>
                     <input id="placeName" required>
 
                     <label>Region</label>
                     <input id="placeRegion">
-
                     <label>Rok mapy</label>
                     <input id="placeYear">
-
                     <label>Źródło</label>
                     <input id="placeSource">
-
                     <label>Opis</label>
                     <textarea id="placeDescription"></textarea>
-
                     <label>Plik mapy</label>
                     <input
                         type="file"
                         id="placeFile"
                         accept=".jpg,.jpeg,.png,.webp,.pdf"
                         required>
-
                     <div class="place-form-buttons">
-
                         <button
                             type="submit"
                             class="primary-button">
                             Zapisz
                         </button>
-
                         <button
                             type="button"
                             id="cancelPlaceBtn">
                             Anuluj
                         </button>
-
                     </div>
-
                 </form>
-
             </div>
-
             <div id="placesList" class="archive-grid"></div>
-
         </div>
+<!-- =====================================
+     PRACOWNIA MAP
+===================================== -->
 
-        <!-- PRAWA CZĘŚĆ: PRACOWNIA -->
+<div class="maps-workshop" id="mapsWorkshopPanel">
 
-        <div class="maps-workshop" id="mapsWorkshopPanel">
+    <div class="map-main-layout">
+
+        <div class="map-view-area">
+
+            <!-- NARZĘDZIA MAPY -->
 
             <div class="map-tools">
 
-                <button type="button" id="mapToolMove">
+                <button type="button"
+                        id="mapToolMove"
+                        title="Przesuwaj">
                     Przesuwaj
                 </button>
-				<button
-					type="button"
-					id="mapEditHistorical"
-					class="map-edit-button"
-				>
-					🖼️ Edytuj mapę
-				</button>
-                <button type="button" id="mapToolPoint">
+
+                <button type="button"
+                        id="mapEditHistorical"
+                        class="map-edit-button"
+                        title="Edytuj mapę">
+                    🖼️ Edytuj mapę
+                </button>
+
+                <button type="button"
+                        id="mapToolPoint"
+                        title="Punkt">
                     📍 Punkt
                 </button>
-                <button type="button" id="mapToolLine">
+
+                <button type="button"
+                        id="mapToolLine"
+                        title="Linia">
                     ✏️ Linia
                 </button>
-                <button type="button" id="mapToolArea">
+                <button type="button"
+                        id="mapToolArea"
+                        title="Obszar">
                     ▱ Obszar
                 </button>
-                <button type="button" id="mapFinishDrawing">
+                <button type="button"
+                        id="mapFinishDrawing"
+                        title="Zakończ rysowanie">
                     Zakończ rysowanie
                 </button>
-                <button type="button" id="mapUndoDrawing">
+                <button type="button"
+                        id="mapUndoDrawing"
+                        title="Cofnij punkt">
                     Cofnij punkt
                 </button>
-                <button type="button" id="mapClearSketch">
+                <button type="button"
+                        id="mapClearSketch"
+                        title="Wyczyść szkic">
                     Wyczyść szkic
                 </button>
-			<div class="map-base-selector">
-				<select id="baseMapSelect" title="Wybierz mapę bazową">
-					<option value="topographic">Topograficzna</option>
-					<option value="satellite">Satelitarna</option>
-					<option value="none">Bez mapy</option>
-				</select>
-			</div>
-
             </div>
-			<!-- =====================================
-				 WYBÓR MAPY BAZOWEJ
-			===================================== -->
+            <!-- WYBÓR MAPY BAZOWEJ -->
+            <div class="map-base-selector">
+                <select id="baseMapSelect"
+                        title="Wybierz mapę bazową">
 
-			<div class="map-main-layout">
-			<div class="map-view-area">
-            <!-- =====================================
-     MAPA I WĄSKI PANEL STEROWANIA
-===================================== -->
-        <div id="historicalMap"></div>
+                    <option value="topographic">
+                        Topograficzna
+                    </option>
+                    <option value="satellite">
+                        Satelitarna
+                    </option>
+                    <option value="none">
+                        Bez mapy
+                    </option>
+                </select>
+            </div>
+            <!-- MAPA LEAFLET -->
+            <div id="historicalMap"></div>
+            <!-- PŁYWAJĄCY PANEL STEROWANIA -->
 
+            <aside class="map-side-controls">
+                <!-- PRZEZROCZYSTOŚĆ -->
+                <div class="map-transparency-control">
+                    <label for="mapOpacity">
+                        Przezroczystość
+                    </label>
+                    <div class="map-transparency-slider">
+                        <span>0%</span>
+                        <input
+                            type="range"
+                            id="mapOpacity"
+                            min="0"
+                            max="100"
+                            value="35"
+                            step="1">
+                        <span>100%</span>
+                    </div>
+                    <div class="map-transparency-value">
+                        <strong id="mapOpacityValue">
+                            35%
+                        </strong>
+                    </div>
+                </div>
+
+                <!-- UKRYTE PRZYCISKI DOPASOWANIA -->
+                <!-- Zachowane dla zgodności z app.js -->
+
+                <div class="historical-map-editor"
+                     hidden>
+                    <h3>Dopasowanie mapy</h3>
+                    <div class="map-editor-buttons">
+                        <button type="button"
+                                id="moveOverlayLeft">←</button>
+                        <button type="button"
+                                id="moveOverlayRight">→</button>
+                        <button type="button"
+                                id="moveOverlayUp">↑</button>
+                        <button type="button"
+                                id="moveOverlayDown">↓</button>
+                        <button type="button"
+                                id="scaleOverlayUp">+</button>
+                        <button type="button"
+                                id="scaleOverlayDown">−</button>
+                    </div>
+                </div>
+                <!-- AKTYWNA MAPA -->
+                <p id="activeMapName">
+                    Nie wybrano mapy.
+                </p>
+                <!-- ZAPIS -->
+                <button
+                    type="button"
+                    id="saveMapSketch"
+                    class="primary-button"
+                    title="Zapisz szkic i ustawienia mapy"
+                    aria-label="Zapisz szkic i ustawienia mapy">
+                    💾
+                </button>
+            </aside>
+        </div>
     </div>
+</div>
 
-    <!-- PANEL PO PRAWEJ -->
-
-    <aside class="map-side-controls">
-
-        <!-- PRZEZROCZYSTOŚĆ -->
-
-        <div class="map-transparency-control">
-
-            <label for="mapOpacity">
-                Przezroczystość
-            </label>
-
-            <div class="map-transparency-slider">
-
-                <span>0%</span>
-
-                <input
-                    type="range"
-                    id="mapOpacity"
-                    min="0"
-                    max="100"
-                    value="35"
-                    step="1">
-
-                <span>100%</span>
-
-            </div>
-
-            <div class="map-transparency-value">
-                <strong id="mapOpacityValue">35%</strong>
-            </div>
-
-        </div>
-
-        <!-- DOPASOWANIE MAPY -->
-
-        <div class="historical-map-editor">
-
-            <h3>Dopasowanie mapy</h3>
-
-            <div class="map-editor-buttons">
-
-                <button type="button"
-                        id="moveOverlayLeft"
-                        title="Przesuń w lewo">
-                    ←
-                </button>
-
-                <button type="button"
-                        id="moveOverlayRight"
-                        title="Przesuń w prawo">
-                    →
-                </button>
-
-                <button type="button"
-                        id="moveOverlayUp"
-                        title="Przesuń w górę">
-                    ↑
-                </button>
-
-                <button type="button"
-                        id="moveOverlayDown"
-                        title="Przesuń w dół">
-                    ↓
-                </button>
-
-                <button type="button"
-                        id="scaleOverlayUp"
-                        title="Powiększ mapę">
-                    +
-                </button>
-
-                <button type="button"
-                        id="scaleOverlayDown"
-                        title="Pomniejsz mapę">
-                    −
-                </button>
-
-            </div>
-
-        </div>
-
-        <!-- AKTYWNA MAPA -->
-
-        <p id="activeMapName">
-            Nie wybrano mapy.
-        </p>
-
-        <!-- ZAPIS -->
-
-        <button
-            type="button"
-            id="saveMapSketch"
-            class="primary-button">
-
-            💾 Zapisz
-
-        </button>
-
-          </aside>
-
-  </div>
-
-          </div>
-      </div>
-  </section>
-
-
+</div>
+</section>
 <section id="documents" class="page-section">
 
 <div class="section-toolbar">
@@ -1635,6 +1595,60 @@
 
 </div>
 	<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+	<!-- =====================================
+     USTAWIENIA APLIKACJI
+===================================== -->
+
+<div id="siteSettingsModal"
+     class="site-settings-overlay"
+     hidden>
+    <div class="site-settings-dialog"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="siteSettingsHeading">
+        <div class="site-settings-header">
+            <h2 id="siteSettingsHeading">
+                ⚙ Ustawienia aplikacji
+            </h2>
+            <button
+                type="button"
+                id="closeSiteSettings"
+                aria-label="Zamknij ustawienia">
+                ✕
+            </button>
+        </div>
+        <form id="siteSettingsForm">
+            <label for="settingsSiteTitle">
+                Nazwa strony
+            </label>
+            <input
+                type="text"
+                id="settingsSiteTitle"
+                maxlength="100"
+                required>
+
+            <label for="settingsSiteSubtitle">
+                Podtytuł strony
+            </label>
+            <input
+                type="text"
+                id="settingsSiteSubtitle"
+                maxlength="150">
+            <div class="site-settings-actions">
+                <button
+                    type="button"
+                    id="cancelSiteSettings">
+                    Anuluj
+                </button>
+                <button
+                    type="submit"
+                    class="primary-button">
+                    💾 Zapisz
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
     <script src="app.js"></script>
 </body>
 </html>

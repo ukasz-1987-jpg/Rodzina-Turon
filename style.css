@@ -3881,5 +3881,858 @@ textarea {
 ===================================== */
 
 #tree .tree-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+/* =====================================
+   PRACOWNIA MAP - UKRYCIE DOPASOWANIA
+===================================== */
+
+#places .historical-map-editor {
+    display: none;
+}
+/* =====================================
+   PRACOWNIA MAP - WĄSKI PANEL BOCZNY
+===================================== */
+
+/* Mapa i panel */
+
+#places .map-main-layout {
+    grid-template-columns: minmax(0, 1fr) 90px;
+    gap: 6px;
+}
+
+/* Prawy pionowy panel */
+
+#places .map-side-controls {
+    width: 90px;
+    min-width: 90px;
+    max-width: 90px;
+
+    padding: 5px;
+    gap: 8px;
+}
+
+/* Panel przezroczystości */
+
+#places .map-transparency-control {
+    padding: 8px 2px;
+}
+
+/* Nazwa przezroczystości */
+
+#places .map-transparency-control label {
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+/* Nazwa aktualnej mapy */
+
+#places #activeMapName {
+    font-size: 10px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/* Przycisk zapisu jako dyskietka */
+
+#places #saveMapSketch {
+    width: 40px;
+    height: 40px;
+
+    padding: 0;
+    margin: auto auto 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 19px;
+    border-radius: 8px;
+}
+/* =====================================
+   PRACOWNIA MAP - MAKSYMALNY OBSZAR
+===================================== */
+
+/* Ukrycie nagłówka w Pracowni */
+
+#places:has(.maps-workshop.active) .section-toolbar {
+    display: none;
+}
+
+/* Mniejsze zakładki */
+
+#places .maps-tabs {
+    height: 42px;
+    flex-shrink: 0;
+}
+
+#places .maps-tab {
+    padding: 8px 15px;
+    font-size: 13px;
+    border-radius: 7px 7px 0 0;
+}
+
+/* Usunięcie zbędnych marginesów */
+
+#places .maps-workshop.active {
+    padding: 4px;
+    padding-bottom: 4px;
+}
+
+/* Mapa zajmuje całą szerokość */
+
+#places .map-main-layout {
+    display: block;
+    position: relative;
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+/* Obszar mapy */
+
+#places .map-view-area {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Leaflet */
+
+#places #historicalMap {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    border-radius: 8px;
+    z-index: 1;
+}
+/* =====================================
+   PŁYWAJĄCY PASEK NARZĘDZI
+===================================== */
+
+#places .map-view-area .map-tools {
+    position: absolute;
+
+    top: 12px;
+    left: 12px;
+
+    z-index: 1000;
+
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+
+    width: 46px;
+    gap: 4px;
+
+    padding: 5px;
+    margin: 0;
+
+    background: rgba(255, 255, 255, 0.94);
+
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+
+    box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+}
+
+/* Przyciski */
+
+#places .map-view-area .map-tools button {
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 0;
+    border-radius: 6px;
+}
+
+/* Ikony przycisków */
+
+#mapToolMove::before {
+    content: "✋";
+}
+
+#mapEditHistorical::before {
+    content: "🖼️";
+}
+
+#mapToolPoint::before {
+    content: "📍";
+}
+
+#mapToolLine::before {
+    content: "✏️";
+}
+
+#mapToolArea::before {
+    content: "▱";
+}
+
+#mapFinishDrawing::before {
+    content: "✓";
+}
+
+#mapUndoDrawing::before {
+    content: "↶";
+}
+
+#mapClearSketch::before {
+    content: "🗑";
+}
+
+#places .map-tools button::before {
+    font-size: 17px;
+}
+
+/* Aktywne narzędzie */
+
+#places .map-tools button.active {
+    background: #2e638d;
+    color: white;
+}
+/* =====================================
+   WYBÓR MAPY W PRAWYM GÓRNYM ROGU
+===================================== */
+
+#places .map-view-area .map-base-selector {
+    position: absolute;
+
+    top: 12px;
+    right: 12px;
+
+    z-index: 1000;
+
+    width: auto;
+    height: auto;
+
+    margin: 0;
+    padding: 5px;
+
+    background: rgba(255,255,255,0.94);
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+#places .map-view-area .map-base-selector select {
+    width: 145px;
+    min-width: 145px;
+
+    height: 34px;
+    font-size: 12px;
+}
+/* =====================================
+   PŁYWAJĄCY PANEL PRZEZROCZYSTOŚCI
+===================================== */
+
+#places .map-view-area .map-side-controls {
+    position: absolute;
+
+    top: 65px;
+    right: 12px;
+
+    z-index: 1000;
+
+    width: 64px;
+    min-width: 64px;
+    max-width: 64px;
+
+    height: auto;
+    min-height: 0;
+
+    padding: 5px;
+    gap: 8px;
+
+    background: rgba(241,245,249,0.94);
+
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+}
+
+/* Przezroczystość */
+
+#places .map-transparency-control {
+    padding: 6px 2px;
+}
+
+#places .map-transparency-control label {
+    font-size: 9px;
+    overflow-wrap: anywhere;
+}
+
+/* Suwak */
+
+#places .map-transparency-slider input {
+    height: 115px;
+}
+
+/* Nazwa mapy */
+
+#places #activeMapName {
+    font-size: 9px;
+    text-align: center;
+}
+
+/* Dyskietka */
+
+#places #saveMapSketch {
+    width: 38px;
+    height: 38px;
+
+    margin: 0 auto;
+    padding: 0;
+
+    font-size: 19px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Ukrycie starego dopasowania */
+
+#places .historical-map-editor {
+    display: none;
+}
+/* =====================================
+   PRZYCISK PEŁNEGO EKRANU
+===================================== */
+
+#places .map-fullscreen-btn {
+    margin-left: auto;
+
+    width: 40px;
+    height: 36px;
+
+    align-self: center;
+
+    background: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+
+    font-size: 20px;
+    color: #203348;
+}
+
+/* Pracownia w trybie pełnoekranowym */
+
+#places:fullscreen {
+    display: flex;
+    flex-direction: column;
+
+    width: 100vw;
+    height: 100vh;
+
+    padding: 4px;
+
+    background: #f3f1eb;
+}
+
+#places:fullscreen .maps-layout {
+    flex: 1;
+    min-height: 0;
+}
+
+#places:fullscreen .maps-workshop.active {
+    height: 100%;
+}
+/* =====================================
+   ARCHIWUM MAP - PRZYWRÓCENIE PRZEWIJANIA
+===================================== */
+
+/* Główna zawartość */
+
+.main-content:has(#places.active) {
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Zakładka Miejsca */
+
+#places.page-section.active {
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+}
+
+/* Obszar archiwum */
+
+#places:has(.maps-archive.active) .maps-layout {
+    display: block;
+    flex: none;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+}
+
+/* Panel archiwum */
+
+#places .maps-archive.active {
+    display: block;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+}
+/* =====================================
+   PRACOWNIA MAP - BEZ PRZEWIJANIA
+===================================== */
+
+.main-content:has(
+    #places.active .maps-workshop.active
+) {
+    overflow: hidden;
+}
+
+#places.page-section.active:has(
+    .maps-workshop.active
+) {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#places:has(.maps-workshop.active) .maps-layout {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+/* =====================================
+   ARCHIWUM MAP - KOMPAKTOWY FORMULARZ
+===================================== */
+
+/* Kontener formularza */
+
+#places #placeFormContainer {
+    max-width: 900px;
+    width: 100%;
+    padding: 14px 18px;
+    margin: 10px 0;
+    border-radius: 9px;
+}
+
+/* Nagłówek formularza */
+
+#places #placeFormContainer h3 {
+    font-size: 16px;
+    margin: 0 0 10px;
+}
+
+/* Formularz w dwóch kolumnach */
+
+#places #placeForm {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+    row-gap: 5px;
+}
+
+/* Etykiety */
+
+#places #placeForm label {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Pola tekstowe */
+
+#places #placeForm input {
+    width: 100%;
+    height: 32px;
+    padding: 5px 8px;
+    font-size: 12px;
+    border-radius: 5px;
+}
+
+/* Pole opisu */
+
+#places #placeForm textarea {
+    min-height: 52px;
+    height: 52px;
+    padding: 6px 8px;
+    font-size: 12px;
+    resize: vertical;
+}
+
+/* Przyciski */
+
+#places .place-form-buttons {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+#places .place-form-buttons button {
+    height: 32px;
+    padding: 5px 12px;
+    font-size: 12px;
+    border-radius: 6px;
+}
+
+/* Mniejsze przyciski archiwum */
+
+#places .maps-archive .archive-toolbar button,
+#places .archive-navigation button {
+    padding: 6px 11px;
+    font-size: 12px;
+}
+
+/* Mniejsze odstępy */
+
+#places .maps-archive {
+    padding: 12px;
+}
+
+#places .maps-archive h3 {
+    margin-bottom: 10px;
+}
+
+#places .maps-archive .archive-toolbar {
+    margin-bottom: 8px;
+}
+
+#places .archive-navigation {
+    margin-bottom: 8px;
+}
+
+#places .archive-search {
+    margin-bottom: 8px;
+}
+/* =====================================
+   FORMULARZ MAPY - ROZMIESZCZENIE PÓL
+===================================== */
+
+#places #placeForm {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(6, auto);
+}
+
+/* Nazwa mapy */
+
+#places #placeForm label:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+#places #placeName {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+/* Region */
+
+#places #placeForm label:nth-child(3) {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+#places #placeRegion {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+/* Rok */
+
+#places #placeForm label:nth-child(5) {
+    grid-column: 1;
+    grid-row: 3;
+}
+
+#places #placeYear {
+    grid-column: 1;
+    grid-row: 4;
+}
+
+/* Źródło */
+
+#places #placeForm label:nth-child(7) {
+    grid-column: 2;
+    grid-row: 3;
+}
+
+#places #placeSource {
+    grid-column: 2;
+    grid-row: 4;
+}
+
+/* Opis */
+
+#places #placeForm label:nth-child(9) {
+    grid-column: 1;
+    grid-row: 5;
+}
+
+#places #placeDescription {
+    grid-column: 1;
+    grid-row: 6;
+}
+
+/* Plik mapy */
+
+#places #placeForm label:nth-child(11) {
+    grid-column: 2;
+    grid-row: 5;
+}
+
+#places #placeFile {
+    grid-column: 2;
+    grid-row: 6;
+}
+
+/* Przyciski */
+
+#places .place-form-buttons {
+    grid-column: 1 / -1;
+    grid-row: 7;
+}
+@media (max-width: 700px) {
+
+    #places #placeForm {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    #places #placeFormContainer {
+        padding: 12px;
+    }
+
+    #places .place-form-buttons {
+        justify-content: flex-start;
+    }
+}
+/* =====================================
+   ARCHIWUM FOTOGRAFII - PRZYCISK USUŃ
+===================================== */
+
+#photoArchiveList .archive-tile-actions button:last-child {
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #b42318;
+}
+
+#photoArchiveList .archive-tile-actions button:last-child:hover {
+    background: #ffe4e6;
+    border-color: #fda4af;
+}
+/* =====================================
+   ARCHIWUM DOKUMENTÓW - USUWANIE
+===================================== */
+
+#documentsList .delete-document-btn {
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #b42318;
+}
+
+#documentsList .delete-document-btn:hover {
+    background: #ffe4e6;
+    border-color: #fda4af;
+}
+/* =====================================
+   ARCHIWA - KLIKALNE FOLDERY
+===================================== */
+
+/* Wszystkie foldery */
+
+.archive-tile.archive-folder {
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+/* Folder po najechaniu */
+
+.archive-tile.archive-folder:hover {
+    background: #f0f7ff;
+    border-color: #8aadd7;
+
+    box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.08);
+
+    transform: translateY(-2px);
+}
+
+/* Obsługa klawiatury */
+
+.archive-tile.archive-folder:focus-visible {
+    outline: 2px solid #3466a0;
+    outline-offset: 3px;
+}
+
+/* Przyciski wewnątrz folderów */
+
+.archive-tile.archive-folder button {
+    cursor: pointer;
+}
+
+/* Archiwum fotografii:
+   nadpisanie starego cursor: default */
+
+#photoArchiveList .archive-tile.archive-folder {
+    cursor: pointer;
+}
+/* =====================================
+   USTAWIENIA APLIKACJI
+===================================== */
+
+.site-settings-overlay:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(15, 23, 42, 0.6);
+    padding: 16px;
+}
+
+.site-settings-overlay[hidden] {
     display: none !important;
+}
+
+/* Okno */
+
+.site-settings-dialog {
+    width: 100%;
+    max-width: 460px;
+
+    background: #ffffff;
+    border-radius: 14px;
+
+    padding: 24px;
+
+    box-shadow: 0 15px 45px rgba(0,0,0,0.25);
+}
+
+/* Nagłówek */
+
+.site-settings-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 22px;
+}
+
+.site-settings-header h2 {
+    margin: 0;
+    font-size: 20px;
+    color: #203348;
+}
+
+#closeSiteSettings {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    font-size: 18px;
+}
+
+/* Formularz */
+
+#siteSettingsForm {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#siteSettingsForm label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+#siteSettingsForm input {
+    width: 100%;
+    box-sizing: border-box;
+
+    height: 40px;
+    padding: 8px 12px;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+
+    font-size: 14px;
+}
+
+/* Przyciski */
+
+.site-settings-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+
+    margin-top: 18px;
+}
+
+.site-settings-actions button {
+    padding: 9px 16px;
+    font-size: 13px;
+    border-radius: 7px;
+}
+/* =====================================
+   ARCHIWUM MAP - PRZYCISKI KAFLA
+===================================== */
+
+#places .archive-tile-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+    margin-top: 10px;
+}
+
+#places .archive-tile-actions button {
+    width: 100%;
+    min-width: 0;
+    min-height: 34px;
+    padding: 6px 8px;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: normal;
+    text-align: center;
+    border-radius: 6px;
+}
+
+/* Kafelek mapy */
+
+#places .archive-tile {
+    box-sizing: border-box;
+    width: 260px;
+    min-width: 260px;
+}
+
+/* Przycisk usuwania */
+
+#places .delete-map-btn {
+    background: #fff1f2;
+    color: #b42318;
+    border: 1px solid #fecdd3;
+}
+
+#places .delete-map-btn:hover {
+    background: #ffe4e6;
+    border-color: #fda4af;
 }

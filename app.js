@@ -9,7 +9,53 @@
 // =====================================
 
 const menuButtons = document.querySelectorAll(".menu-item");
+// =====================================
+// STAŁE UKŁADU DRZEWA
+// =====================================
+
+const TREE_CARD_WIDTH = 220;
+const TREE_CARD_HEIGHT = 96;
+
+const TREE_COLUMN_GAP = 35;
+const TREE_ROW_GAP = 85;
+
+const TREE_START_X = 50;
+const TREE_START_Y = 50;
+
+const TREE_GENERATIONS = 4;
 let selectedMaterialPersonIds = new Set();
+// =====================================
+// ZMIENNE ZDJĘĆ DRZEWA I PANELU OSOBY
+// =====================================
+
+let treePhotoURLs = [];
+
+let detailPhotoURL = null;
+let detailPhotoRequestId = 0;
+// =====================================
+// ZMIENNE CZATU - INICJALIZACJA
+// =====================================
+
+let chatData = null;
+let chatFileHandle = null;
+// =====================================
+// CZAT RODZINNY - LOKALNA BAZA JSON
+// =====================================
+
+const chatMessagesElement =
+    document.getElementById("chatMessages");
+const chatCurrentUserElement =
+    document.getElementById("chatCurrentUser");
+const chatFormElement =
+    document.getElementById("chatForm");
+const chatMessageInputElement =
+    document.getElementById("chatMessageInput");
+const chatStatusElement =
+    document.getElementById("chatStatus");
+const chatSendButton =
+    document.getElementById("chatSendButton");
+
+
 menuButtons.forEach(button => {
     button.addEventListener("click", function() {
         document.querySelectorAll(".menu-item")
@@ -40,23 +86,15 @@ menuButtons.forEach(button => {
 // =====================================
 
 const personCards = document.querySelectorAll(".person-card");
-
 personCards.forEach(card => {
-
     card.addEventListener("click", function() {
-
         personCards.forEach(item => {
             item.classList.remove("selected");
         });
-
         this.classList.add("selected");
-
         const personId = this.dataset.person;
-
         showPerson(personId);
-
     });
-
 });
 
 
@@ -69,45 +107,29 @@ personCards.forEach(card => {
 // =====================================
 
 const detailTabs = document.querySelectorAll(".detail-tab");
-
 detailTabs.forEach(tab => {
-
     tab.addEventListener("click", function() {
-
         detailTabs.forEach(item => {
             item.classList.remove("active");
         });
-
         this.classList.add("active");
-
         document.querySelectorAll(".tab-content")
             .forEach(content => {
                 content.classList.remove("active");
             });
-
         const tabId = this.dataset.tab;
-
         document.getElementById(tabId)
             .classList.add("active");
-
     });
-
 });
-
-
-// =====================================
-// POWIĘKSZANIE DRZEWA
-// =====================================
 
 // =====================================
 // POWIĘKSZANIE I NAWIGACJA DRZEWA
 // =====================================
 
 let treeScale = 1;
-
 const treeCanvas =
     document.getElementById("treeCanvas");
-
 const treeWorkspace =
     document.querySelector(".tree-workspace");
 
@@ -981,39 +1003,49 @@ async function renderDocuments() {
     folders.forEach(folder => {
         const tile = document.createElement("div");
         tile.className = "archive-tile archive-folder";
+		// Otwieranie folderu kliknięciem kafelka
+		tile.addEventListener("click", (event) => {
+			if (event.target.closest("button")) return;
+			openArchiveFolder(folder.id);
+		});
+		// Obsługa klawiatury
+		tile.tabIndex = 0;
+		tile.setAttribute(
+			"aria-label",
+			"Otwórz folder " + folder.name
+		);
+		tile.addEventListener("keydown", (event) => {
+			if (event.target !== tile) return;
+			if (event.key === "Enter" || event.key === " ") {
+				event.preventDefault();
+				openArchiveFolder(folder.id);
+			}
+		});
         const icon = document.createElement("div");
         icon.className = "archive-icon";
         icon.textContent = "📁";
         const title = document.createElement("strong");
         title.textContent = folder.name;
-        const openButton =
-            document.createElement("button");
-        openButton.type = "button";
-        openButton.textContent = "Otwórz";
-        openButton.addEventListener("click", () => {
-            openArchiveFolder(folder.id);
-        });
+       
         const renameButton =
             document.createElement("button");
         renameButton.type = "button";
         renameButton.textContent = "Zmień nazwę";
-        renameButton.addEventListener("click", () => {
-            renameArchiveFolder(folder.id);
-        });
+		renameButton.addEventListener("click", (event) => {
+			event.stopPropagation();
+			renameArchiveFolder(folder.id);
+		});
         const deleteButton =
             document.createElement("button");
         deleteButton.type = "button";
         deleteButton.textContent = "Usuń";
-        deleteButton.addEventListener("click", () => {
-            deleteArchiveFolder(folder.id);
-        });
+		deleteButton.addEventListener("click", (event) => {
+			event.stopPropagation();
+			deleteArchiveFolder(folder.id);
+		});
         const actions = document.createElement("div");
         actions.className = "archive-tile-actions";
-        actions.append(
-            openButton,
-            renameButton,
-            deleteButton
-        );
+		actions.append(renameButton, deleteButton);
         tile.append(icon, title, actions);
         list.appendChild(tile);
     });
@@ -1070,6 +1102,21 @@ async function renderDocuments() {
         moveButton.addEventListener("click", () => {
             moveArchiveDocument(doc.id);
         });
+		// =====================================
+		// USUWANIE DOKUMENTU - PRZYCISK
+		// =====================================
+
+		const deleteDocumentButton =
+			document.createElement("button");
+
+		deleteDocumentButton.type = "button";
+		deleteDocumentButton.textContent = "🗑 Usuń";
+		deleteDocumentButton.className = "delete-document-btn";
+		deleteDocumentButton.title = "Usuń dokument";
+
+		deleteDocumentButton.addEventListener("click", () => {
+			deleteArchiveDocument(doc.id);
+		});
         const actions = document.createElement("div");
         actions.className = "archive-tile-actions";
 		const linkButton = document.createElement("button");
@@ -1080,7 +1127,12 @@ async function renderDocuments() {
 		linkButton.addEventListener("click", () => {
 			openMaterialLinks("document", doc.id);
 		});
-        actions.append(openButton, linkButton, moveButton);
+        actions.append(
+			openButton,
+			linkButton,
+			moveButton,
+			deleteDocumentButton
+		);
         tile.append(icon, title, details, actions);
         list.appendChild(tile);
     });
@@ -1089,6 +1141,64 @@ async function renderDocuments() {
         empty.textContent = "Ten folder jest pusty.";
         list.appendChild(empty);
     }
+}
+// =====================================
+// USUWANIE DOKUMENTU Z ARCHIWUM
+// =====================================
+
+async function deleteArchiveDocument(documentId) {
+
+    if (!familyData || !genealogyFolder) {
+        alert("Najpierw otwórz bazę genealogiczną.");
+        return;
+    }
+    const doc = (familyData.documents || []).find(
+        item => item.id === documentId
+    );
+    if (!doc) {
+        alert("Nie znaleziono dokumentu.");
+        return;
+    }
+    const confirmed = confirm(
+        "Czy na pewno usunąć dokument:\n\n" +
+        (doc.name || "Bez nazwy") +
+        "\n\nOperacji nie można cofnąć."
+    );
+    if (!confirmed) return;
+    const previousDocuments =
+        structuredClone(familyData.documents);
+    familyData.documents =
+        familyData.documents.filter(
+            item => item.id !== documentId
+        );
+    try {
+        await saveFamilyJSON();
+    } catch (error) {
+        familyData.documents = previousDocuments;
+        alert(
+            "Nie udało się usunąć dokumentu: " +
+            error.message
+        );
+        return;
+    }
+    if (doc.file) {
+        try {
+            const folder =
+                await genealogyFolder.getDirectoryHandle("Files");
+            await folder.removeEntry(doc.file);
+        } catch (error) {
+            console.error(
+                "Błąd usuwania pliku dokumentu:",
+                error
+            );
+            alert(
+                "Dokument usunięto z archiwum, " +
+                "ale plik pozostał w folderze Files."
+            );
+        }
+    }
+    await renderDocuments();
+    alert("Dokument został usunięty.");
 }
 async function openArchiveDocument(doc) {
     if (!doc.file || !genealogyFolder) {
@@ -1663,6 +1773,23 @@ async function renderPhotoArchive() {
     folders.forEach(folder => {
         const tile = document.createElement("div");
         tile.className = "archive-tile archive-folder";
+		// Otwieranie folderu kliknięciem kafelka
+		tile.addEventListener("click", (event) => {
+			if (event.target.closest("button")) return;
+			openPhotoFolder(folder.id);
+		});
+		tile.tabIndex = 0;
+		tile.setAttribute(
+			"aria-label",
+			"Otwórz folder " + folder.name
+		);
+		tile.addEventListener("keydown", (event) => {
+			if (event.target !== tile) return;
+			if (event.key === "Enter" || event.key === " ") {
+				event.preventDefault();
+				openPhotoFolder(folder.id);
+			}
+		});
         const icon = document.createElement("div");
         icon.className = "archive-icon";
         icon.textContent = "📁";
@@ -1670,29 +1797,22 @@ async function renderPhotoArchive() {
         title.textContent = folder.name;
         const actions = document.createElement("div");
         actions.className = "archive-tile-actions";
-        const openButton = document.createElement("button");
-        openButton.type = "button";
-        openButton.textContent = "Otwórz";
-        openButton.addEventListener("click", () => {
-            openPhotoFolder(folder.id);
-        });
+
         const renameButton = document.createElement("button");
         renameButton.type = "button";
         renameButton.textContent = "Zmień nazwę";
-        renameButton.addEventListener("click", () => {
-            renamePhotoFolder(folder.id);
-        });
+		renameButton.addEventListener("click", (event) => {
+			event.stopPropagation();
+			renamePhotoFolder(folder.id);
+		});
         const deleteButton = document.createElement("button");
         deleteButton.type = "button";
         deleteButton.textContent = "Usuń";
-        deleteButton.addEventListener("click", () => {
-            deletePhotoFolder(folder.id);
-        });
-        actions.append(
-            openButton,
-            renameButton,
-            deleteButton
-        );
+		deleteButton.addEventListener("click", (event) => {
+			event.stopPropagation();
+			deletePhotoFolder(folder.id);
+		});
+		actions.append(renameButton, deleteButton);
         tile.append(icon, title, actions);
         list.appendChild(tile);
     });
@@ -1745,29 +1865,47 @@ async function renderPhotoArchive() {
             photo.date,
             photo.place
         ].filter(Boolean).join(" | ");
-        const actions = document.createElement("div");
-        actions.className = "archive-tile-actions";
-        const openButton = document.createElement("button");
-        openButton.type = "button";
-        openButton.textContent = "Otwórz";
-        openButton.addEventListener("click", () => {
-            openArchivePhoto(photo);
-        });
+		const actions = document.createElement("div");
+		actions.className = "archive-tile-actions";
+
+		const openButton = document.createElement("button");
+		openButton.type = "button";
+		openButton.textContent = "Otwórz";
+
+		openButton.addEventListener("click", () => {
+			openArchivePhoto(photo);
+		});
         const moveButton = document.createElement("button");
         moveButton.type = "button";
         moveButton.textContent = "Przenieś";
         moveButton.addEventListener("click", () => {
             moveArchivePhoto(photo.id);
         });
-		const linkButton = document.createElement("button");
+		// =====================================
+		// PRZYCISK USUWANIA FOTOGRAFII
+		// =====================================
 
+		const deleteButton = document.createElement("button");
+
+		deleteButton.type = "button";
+		deleteButton.textContent = "🗑 Usuń";
+		deleteButton.title = "Usuń fotografię z archiwum";
+
+		deleteButton.addEventListener("click", () => {
+			deleteArchivePhoto(photo.id);
+		});
+		const linkButton = document.createElement("button");
 		linkButton.type = "button";
 		linkButton.textContent = "🔗 Osoby";
-
 		linkButton.addEventListener("click", () => {
 			openMaterialLinks("photo", photo.id);
 		});
-        actions.append(openButton, linkButton, moveButton);
+        actions.append(
+			openButton,
+			linkButton,
+			moveButton,
+			deleteButton
+		);
         tile.append(
             image,
             title,
@@ -1806,6 +1944,79 @@ async function openArchivePhoto(photo) {
             error.message
         );
     }
+}
+// =====================================
+// USUWANIE FOTOGRAFII Z ARCHIWUM
+// =====================================
+
+async function deleteArchivePhoto(photoId) {
+
+    if (!familyData || !genealogyFolder) {
+        alert("Najpierw otwórz bazę genealogiczną.");
+        return;
+    }
+    const photo = familyData.photoArchive.find(
+        item => item.id === photoId
+    );
+    if (!photo) {
+        alert("Nie znaleziono fotografii.");
+        return;
+    }
+    const confirmed = confirm(
+        "Czy na pewno usunąć fotografię:\n\n" +
+        (photo.name || "Bez nazwy") +
+        "\n\nOperacji nie można cofnąć."
+    );
+    if (!confirmed) return;
+    const previousPhotos =
+        structuredClone(familyData.photoArchive);
+    const previousSketches =
+        structuredClone(familyData.photoSketches || []);
+    // Usunięcie wpisu z archiwum
+    familyData.photoArchive =
+        familyData.photoArchive.filter(
+            item => item.id !== photoId
+        );
+    // Usunięcie szkiców fotografii
+    familyData.photoSketches =
+        (familyData.photoSketches || []).filter(
+            item => item.photoId !== photoId
+        );
+    try {
+        // Najpierw zapisujemy zmiany w bazie
+        await saveFamilyJSON();
+    } catch (error) {
+        // Przywrócenie danych
+        familyData.photoArchive = previousPhotos;
+        familyData.photoSketches = previousSketches;
+        alert(
+            "Nie udało się usunąć fotografii: " +
+            error.message
+        );
+        return;
+    }
+    // Usunięcie pliku fizycznego
+    if (photo.file) {
+        try {
+            const folder =
+                await genealogyFolder.getDirectoryHandle("Files");
+            await folder.removeEntry(photo.file);
+        } catch (error) {
+            console.error(
+                "Nie udało się usunąć pliku fotografii:",
+                error
+            );
+            alert(
+                "Fotografia została usunięta z archiwum, " +
+                "ale plik pozostał w folderze Files."
+            );
+        }
+    }
+
+    // Odświeżenie archiwum
+    await renderPhotoArchive();
+
+    alert("Fotografia została usunięta.");
 }
 
 // =====================================
@@ -2134,11 +2345,8 @@ placeForm.addEventListener("submit", async function(event) {
 async function renderPlaces() {
 
     const list = document.getElementById("placesList");
-
     list.replaceChildren();
-
     renderMapBreadcrumbs();
-
     if (!familyData) return;
 
     const query = document.getElementById(
@@ -2157,7 +2365,23 @@ async function renderPlaces() {
 
         const tile = document.createElement("div");
         tile.className = "archive-tile archive-folder";
-
+		// Otwieranie folderu map
+		tile.addEventListener("click", (event) => {
+			if (event.target.closest("button")) return;
+			openMapFolder(folder.id);
+		});
+		tile.tabIndex = 0;
+		tile.setAttribute(
+			"aria-label",
+			"Otwórz folder " + folder.name
+		);
+		tile.addEventListener("keydown", (event) => {
+			if (event.target !== tile) return;
+			if (event.key === "Enter" || event.key === " ") {
+				event.preventDefault();
+				openMapFolder(folder.id);
+			}
+		});
         const icon = document.createElement("div");
         icon.className = "archive-icon";
         icon.textContent = "📁";
@@ -2168,31 +2392,21 @@ async function renderPlaces() {
         const actions = document.createElement("div");
         actions.className = "archive-tile-actions";
 
-        const open = document.createElement("button");
-        open.type = "button";
-        open.textContent = "Otwórz";
-
-        open.addEventListener("click", () => {
-            openMapFolder(folder.id);
-        });
-
         const rename = document.createElement("button");
         rename.type = "button";
         rename.textContent = "Zmień nazwę";
-
-        rename.addEventListener("click", () => {
-            renameMapFolder(folder.id);
-        });
-
+		rename.addEventListener("click", (event) => {
+			event.stopPropagation();
+			renameMapFolder(folder.id);
+		});
         const remove = document.createElement("button");
         remove.type = "button";
         remove.textContent = "Usuń";
-
-        remove.addEventListener("click", () => {
-            deleteMapFolder(folder.id);
-        });
-
-        actions.append(open, rename, remove);
+		remove.addEventListener("click", (event) => {
+			event.stopPropagation();
+			deleteMapFolder(folder.id);
+		});
+        actions.append(rename, remove);
         tile.append(icon, title, actions);
 
         list.appendChild(tile);
@@ -2234,13 +2448,31 @@ async function renderPlaces() {
         move.addEventListener("click", () => {
             moveMapToFolder(place.id);
         });
+		// =====================================
+		// PRZYCISK USUWANIA MAPY
+		// =====================================
+
+		const deleteMapButton =
+			document.createElement("button");
+		deleteMapButton.type = "button";
+		deleteMapButton.textContent = "🗑 Usuń";
+		deleteMapButton.className = "delete-map-btn";
+		deleteMapButton.addEventListener("click", async (event) => {
+			event.stopPropagation();
+			await deleteArchiveMap(map.id);
+		});
 		const link = document.createElement("button");
 		link.type = "button";
 		link.textContent = "🔗 Osoby";
 		link.addEventListener("click", () => {
 			openMaterialLinks("place", place.id);
 		});
-        actions.append(open, link, move);
+        actions.append(
+			open,
+			link,
+			move,
+			deleteMapButton
+		);
         tile.append(icon, title, details, actions);
         list.appendChild(tile);
     });
@@ -3608,7 +3840,23 @@ function renderNotes() {
     folders.forEach(folder => {
         const tile = document.createElement("div");
         tile.className = "archive-tile archive-folder";
-
+		// Otwieranie folderu notatek
+		tile.addEventListener("click", (event) => {
+			if (event.target.closest("button")) return;
+			openNoteFolder(folder.id);
+		});
+		tile.tabIndex = 0;
+		tile.setAttribute(
+			"aria-label",
+			"Otwórz folder " + folder.name
+		);
+		tile.addEventListener("keydown", (event) => {
+			if (event.target !== tile) return;
+			if (event.key === "Enter" || event.key === " ") {
+				event.preventDefault();
+				openNoteFolder(folder.id);
+			}
+		});
         const icon = document.createElement("div");
         icon.className = "archive-icon";
         icon.textContent = "📁";
@@ -3619,22 +3867,21 @@ function renderNotes() {
         const actions = document.createElement("div");
         actions.className = "archive-tile-actions";
 
-        const open = document.createElement("button");
-        open.type = "button";
-        open.textContent = "Otwórz";
-        open.onclick = () => openNoteFolder(folder.id);
-
         const rename = document.createElement("button");
         rename.type = "button";
         rename.textContent = "Zmień nazwę";
-        rename.onclick = () => renameNoteFolder(folder.id);
-
+        rename.onclick = (event) => {
+			event.stopPropagation();
+			renameNoteFolder(folder.id);
+		};
         const remove = document.createElement("button");
         remove.type = "button";
         remove.textContent = "Usuń";
-        remove.onclick = () => deleteNoteFolder(folder.id);
-
-        actions.append(open, rename, remove);
+        remove.onclick = (event) => {
+			event.stopPropagation();
+			deleteNoteFolder(folder.id);
+		};
+        actions.append(rename, remove);
         tile.append(icon, title, actions);
         list.appendChild(tile);
     });
@@ -4921,24 +5168,6 @@ function openPersonForm(personId = null) {
     personModal.hidden = false;
 }
 
-
-// =====================================
-// PRZYCISK DODAJ OSOBĘ
-// =====================================
-
-document.getElementById("addPersonFromList")
-    .addEventListener("click", () => {
-
-        if (!familyData) {
-            alert("Najpierw otwórz Family.json.");
-            return;
-        }
-
-        openPersonForm();
-
-    });
-
-
 // =====================================
 // ZAMYKANIE FORMULARZA
 // =====================================
@@ -5274,17 +5503,6 @@ requestAnimationFrame(() => {
 // =====================================
 // OBLICZANIE UKŁADU DRZEWA
 // =====================================
-
-const TREE_CARD_WIDTH = 220;
-const TREE_CARD_HEIGHT = 96;
-// Minimalne odstępy między kartami
-const TREE_COLUMN_GAP = 35;
-const TREE_ROW_GAP = 85;
-// Margines wokół drzewa
-const TREE_START_X = 50;
-const TREE_START_Y = 50;
-// Maksymalna liczba pokoleń przodków
-const TREE_GENERATIONS = 4;
 
 // =====================================
 // WIDOCZNE OSOBY W DRZEWIE
@@ -5812,7 +6030,6 @@ function calculateFamilyLayout(rootId) {
 // =====================================
 // RYSOWANIE DRZEWA
 // =====================================
-let treePhotoURLs = [];
 
 function renderFamilyTree() {
 	treePhotoURLs.forEach(url => {
@@ -6212,8 +6429,7 @@ edges.forEach(edge => {
 // =====================================
 // SZCZEGÓŁY WYBRANEJ OSOBY
 // =====================================
-let detailPhotoURL = null;
-let detailPhotoRequestId = 0;
+
 // =====================================
 // MATERIAŁY POWIĄZANE Z OSOBĄ
 // =====================================
@@ -6433,25 +6649,6 @@ const historicalMapElement =
 if (historicalMapElement) {
     mapResizeObserver.observe(historicalMapElement);
 }
-// =====================================
-// CZAT RODZINNY - LOKALNA BAZA JSON
-// =====================================
-
-let chatData = null;
-let chatFileHandle = null;
-const chatMessagesElement =
-    document.getElementById("chatMessages");
-const chatCurrentUserElement =
-    document.getElementById("chatCurrentUser");
-const chatFormElement =
-    document.getElementById("chatForm");
-const chatMessageInputElement =
-    document.getElementById("chatMessageInput");
-const chatStatusElement =
-    document.getElementById("chatStatus");
-const chatSendButton =
-    document.getElementById("chatSendButton");
-
 
 // =====================================
 // WCZYTYWANIE CZATU
@@ -7844,5 +8041,190 @@ document.getElementById("relationshipConfirm")
             this.disabled = false;
         }
     });
+	// =====================================
+// PRACOWNIA MAP - PEŁNY EKRAN
+// =====================================
+
+const mapFullscreenBtn =
+    document.getElementById("mapFullscreenBtn");
+mapFullscreenBtn.addEventListener("click", async () => {
+    const placesSection =
+        document.getElementById("places");
+    try {
+        if (document.fullscreenElement) {
+            await document.exitFullscreen();
+        } else {
+            await placesSection.requestFullscreen();
+        }
+    } catch (error) {
+        console.error(
+            "Nie udało się włączyć pełnego ekranu:",
+            error
+        );
+    }
+});
+
+document.addEventListener("fullscreenchange", () => {
+
+    const fullscreen =
+        document.fullscreenElement !== null;
+
+    mapFullscreenBtn.textContent =
+        fullscreen ? "⤢" : "⛶";
+
+    mapFullscreenBtn.title =
+        fullscreen
+            ? "Wyłącz pełny ekran"
+            : "Pełny ekran";
+
+	setTimeout(() => {
+		if (leafletMap) {
+			leafletMap.invalidateSize();
+		}
+	}, 100);
+
+	});
+
+// =====================================
+// USTAWIENIA APLIKACJI
+// =====================================
+
+const siteSettingsBtn =
+    document.getElementById("siteSettingsBtn");
+
+const siteSettingsModal =
+    document.getElementById("siteSettingsModal");
+
+const siteSettingsForm =
+    document.getElementById("siteSettingsForm");
+
+const siteTitle =
+    document.getElementById("siteTitle");
+
+const siteSubtitle =
+    document.getElementById("siteSubtitle");
+
+const settingsSiteTitle =
+    document.getElementById("settingsSiteTitle");
+
+const settingsSiteSubtitle =
+    document.getElementById("settingsSiteSubtitle");
+
+const SITE_SETTINGS_KEY = "genealogySiteSettings";
+
+// =====================================
+// WCZYTYWANIE USTAWIEŃ
+// =====================================
+
+function loadSiteSettings() {
+
+    let settings = {};
+
+    try {
+        settings = JSON.parse(
+            localStorage.getItem(SITE_SETTINGS_KEY) || "{}"
+        ) || {};
+    } catch (error) {
+        console.warn("Nie można odczytać ustawień:", error);
+    }
+
+    siteTitle.textContent =
+        settings.title || "Rodzina Turoń";
+
+    siteSubtitle.textContent =
+        settings.subtitle ?? "Historia naszej rodziny";
+}
+
+// =====================================
+// OTWIERANIE OKNA
+// =====================================
+
+siteSettingsBtn.addEventListener("click", () => {
+
+    settingsSiteTitle.value =
+        siteTitle.textContent.trim();
+
+    settingsSiteSubtitle.value =
+        siteSubtitle.textContent.trim();
+
+    siteSettingsModal.hidden = false;
+
+    settingsSiteTitle.focus();
+
+});
+
+// =====================================
+// ZAMYKANIE OKNA
+// =====================================
+
+function closeSiteSettingsModal() {
+    siteSettingsModal.hidden = true;
+}
+
+document.getElementById("closeSiteSettings")
+    .addEventListener("click", closeSiteSettingsModal);
+
+document.getElementById("cancelSiteSettings")
+    .addEventListener("click", closeSiteSettingsModal);
+
+// =====================================
+// ZAPISYWANIE USTAWIEŃ
+// =====================================
+
+siteSettingsForm.addEventListener("submit", event => {
+
+    event.preventDefault();
+
+    const title = settingsSiteTitle.value.trim();
+    const subtitle = settingsSiteSubtitle.value.trim();
+
+    if (!title) {
+        alert("Nazwa strony nie może być pusta.");
+        return;
+    }
+
+    const settings = {
+        title: title,
+        subtitle: subtitle
+    };
+
+    try {
+        localStorage.setItem(
+            SITE_SETTINGS_KEY,
+            JSON.stringify(settings)
+        );
+    } catch (error) {
+        alert("Nie udało się zapisać ustawień.");
+        return;
+    }
+
+    siteTitle.textContent = title;
+    siteSubtitle.textContent = subtitle;
+
+    closeSiteSettingsModal();
+
+});
+
+// =====================================
+// ZAMYKANIE KLAWISZEM ESC
+// =====================================
+
+document.addEventListener("keydown", event => {
+
+    if (
+        event.key === "Escape" &&
+        !siteSettingsModal.hidden
+    ) {
+        closeSiteSettingsModal();
+    }
+
+});
+
+// =====================================
+// INICJALIZACJA
+// =====================================
+
+loadSiteSettings();
+
 document.getElementById("photoDiscussionClose")
     .addEventListener("click", closePhotoDiscussion);
