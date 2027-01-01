@@ -33,10 +33,10 @@ from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 // =====================================
 
 const firebaseConfig = {
-    apiKey: "TU_WSTAW_API_KEY",
-    authDomain: "TU_WSTAW_AUTH_DOMAIN",
-    projectId: "TU_WSTAW_PROJECT_ID",
-    appId: "TU_WSTAW_APP_ID"
+    apiKey: "AIzaSyAZfOv16MfRsjEI3i7Z_g-EXq8Bj1PHpoI",
+    authDomain: "rodzina-turon-2a56e.firebaseapp.com",
+    projectId: "rodzina-turon-2a56e",
+    appId: "1:31947137831:web:6c5150337e07fcab6cff02",
 };
 
 // =====================================
