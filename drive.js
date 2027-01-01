@@ -157,15 +157,23 @@ async function getGoogleDriveFiles() {
         }
 
     });
+if (!response.ok) {
 
-    if (!response.ok) {
+    const errorText = await response.text();
 
-        throw new Error(
-            "Nie udało się pobrać listy plików: " +
-            response.status
-        );
+    console.error(
+        "Google Drive API:",
+        response.status,
+        errorText
+    );
 
-    }
+    throw new Error(
+        "Nie udało się pobrać listy plików: " +
+        response.status
+    );
+
+}
+
 
     const data = await response.json();
 
