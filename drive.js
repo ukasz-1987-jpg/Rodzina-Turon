@@ -187,7 +187,7 @@ async function downloadGoogleDriveFile(fileId) {
     }
 
     const response = await fetch(
-        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`,
+    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`,
         {
 
             headers: {
@@ -258,7 +258,38 @@ async function downloadFamilyDatabase() {
     return await downloadGoogleDriveJSON(file.id);
 
 }
+// =====================================
+// WCZYTYWANIE FAMILY.JSON Z GOOGLE DRIVE
+// =====================================
 
+async function loadDriveFamilyJSON() {
+
+    try {
+
+        console.log("Pobieranie Family.json z Google Drive...");
+
+        if (!isGoogleDriveConnected()) {
+            await connectGoogleDrive();
+        }
+
+        const data = await downloadFamilyDatabase();
+
+        console.log("Family.json pobrany poprawnie:", data);
+
+        return data;
+
+    } catch (error) {
+
+        console.error(
+            "Błąd wczytywania Family.json z Google Drive:",
+            error
+        );
+
+        throw error;
+
+    }
+
+}
 
 // =====================================
 // POBIERANIE CZATU
@@ -277,4 +308,3 @@ async function downloadFamilyChat() {
     return await downloadGoogleDriveJSON(file.id);
 
 }
-
