@@ -4736,3 +4736,95 @@ textarea {
     background: #ffe4e6;
     border-color: #fda4af;
 }
+/* =====================================
+   DRZEWO - UKŁAD RODZINNY
+===================================== */
+
+#treePersons .tree-person {
+    position: absolute;
+    width: 220px;
+    min-height: 96px;
+    box-sizing: border-box;
+}
+
+/* Linie genealogiczne */
+#treeConnections {
+    pointer-events: none;
+}
+
+/* Połączenie rodzic - dziecko */
+.tree-line.father {
+    stroke: #648fb5;
+    stroke-width: 2;
+}
+
+.tree-line.mother {
+    stroke: #c58ba7;
+    stroke-width: 2;
+}
+
+/* Połączenie małżonków */
+.tree-line.spouse {
+    stroke: #b94b68;
+    stroke-width: 2.5;
+    stroke-dasharray: 5 4;
+}
+
+/* Przycisk rozwijania dzieci */
+.tree-expand-descendants {
+    p*sition: absolute;
+    bottom: -16p*;
+    left: 50%;
+    top: auto;
+  * right: auto;
+    transform: trans*ateX(-50%);
+
+    background: #edf7*f;
+    border-color: #a7cfb0;
+    *olor: #397a50;
+    z-index: 12;
+}
+*.tree-expand-descendants:hover {
+ *  background: #397a50;
+    color: *hite;
+}
+[hidden] {
+    display: none !important;
+}
+/* =====================================
+   FIREBASE - LOGOWANIE DO CZATU
+===================================== */
+
+.firebase-chat-auth {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.firebase-chat-auth button {
+    padding: 9px 14px;
+    border: none;
+    border-radius: 7px;
+    background: #2e638d;
+    color: white;
+    font-size: 13px;
+}
+
+.firebase-chat-auth button:hover {
+    background: #204e73;
+}
+
+#firebaseUserStatus {
+    font-size: 12px;
+    color: #64748b;
+}
+
+#chatSendButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+[hidden] {
+    display: none !important;
+}

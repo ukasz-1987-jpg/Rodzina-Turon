@@ -22,7 +22,7 @@ const TREE_ROW_GAP = 85;
 const TREE_START_X = 50;
 const TREE_START_Y = 50;
 
-const TREE_GENERATIONS = 4;
+const TREE_GENERATIONS = 20;
 let selectedMaterialPersonIds = new Set();
 // =====================================
 // ZMIENNE ZDJĘĆ DRZEWA I PANELU OSOBY
@@ -338,7 +338,7 @@ document.getElementById("resetTreeView")
         expandedParents.clear();
 		expandedSiblings.clear();
 		expandedDescendants.clear();
-
+		expandedSpouses.clear();
 		expandedParents.add(initialTreeRootId);
 		expandedDescendants.add(initialTreeRootId);
         treeScale = 1;
@@ -376,6 +376,21 @@ let genealogyFolder = null;
 let familyData = null;
 const openDatabaseBtn =
     document.getElementById("openDatabaseBtn");
+	// =====================================
+// WYBÓR ŹRÓDŁA BAZY GENEALOGICZNEJ
+// =====================================
+
+let databaseMode = "local";
+const databaseSource =
+    document.getElementById("databaseSource");
+const openDriveBtn =
+    document.getElementById("openDriveBtn");
+databaseSource.addEventListener("change", () => {
+    databaseMode = databaseSource.value;
+    const driveMode = databaseMode === "drive";
+    openDatabaseBtn.hidden = driveMode;
+    openDriveBtn.hidden = !driveMode;
+});
 const firefoxDatabaseInput =
     document.getElementById("firefoxDatabaseInput");
 
@@ -388,7 +403,48 @@ const supportsFolderAccess =
 let firefoxDatabaseMode = false;
 const databaseStatus =
     document.getElementById("databaseStatus");
+// =====================================
+// OTWIERANIE BAZY Z GOOGLE DRIVE
+// =====================================
 
+openDriveBtn.addEventListener("click", async () => {
+    openDriveBtn.disabled = true;
+    try {
+        databaseStatus.textContent =
+            "Łączenie z Google Drive...";
+        await connectGoogleDrive();
+        const data = await loadDriveFamilyJSON();
+        familyData = data;
+        selectedPersonId =
+            familyData.persons[0]?.id || null;
+        treeRootPersonId = selectedPersonId;
+        initialTreeRootId = selectedPersonId;
+        expandedParents.clear();
+        expandedSiblings.clear();
+        expandedDescendants.clear();
+        expandedSpouses.clear();
+        if (selectedPersonId) {
+            expandedParents.add(selectedPersonId);
+            expandedDescendants.add(selectedPersonId);
+        }
+        renderFamilyTree();
+        renderPeopleList();
+        showSelectedPerson();
+        requestAnimationFrame(() => {
+            fitTreeToView();
+        });
+        databaseStatus.textContent =
+            "Baza: Google Drive (odczyt)";
+    } catch (error) {
+        console.error(error);
+
+        databaseStatus.textContent =
+            "Błąd Google Drive";
+        alert(error.message);
+    } finally {
+        openDriveBtn.disabled = false;
+    }
+});
 // =====================================
 // OTWIERANIE BAZY
 // =====================================
@@ -467,11 +523,20 @@ try {
 		selectedPersonId = familyData.persons?.[0]?.id || null;
 		treeRootPersonId = selectedPersonId;
 		initialTreeRootId = treeRootPersonId;
+
+		// Wyczyść wszystkie wcześniej rozwinięte gałęzie
 		expandedParents.clear();
 		expandedSiblings.clear();
-		expandedParents.add(treeRootPersonId);
 		expandedDescendants.clear();
-		expandedDescendants.add(treeRootPersonId);
+		expandedSpouses.clear();
+
+		// Rozwiń początkowe gałęzie osoby głównej
+		if (treeRootPersonId) {
+			expandedParents.add(treeRootPersonId);
+			expandedDescendants.add(treeRootPersonId);
+		}
+
+		// Wyświetl drzewo i dane osoby
 		renderFamilyTree();
 		showSelectedPerson();
 		renderPeopleList();
@@ -522,20 +587,30 @@ async function(event) {
             currentArchiveFolderId = null;
             currentPhotoFolderId = null;
             currentMapFolderId = null;
+			
             selectedPersonId =
-                familyData.persons[0]?.id || null;
-            treeRootPersonId = selectedPersonId;
-            initialTreeRootId = selectedPersonId;
-            expandedParents.clear();
-            expandedSiblings.clear();
-            expandedDescendants.clear();
-            if (selectedPersonId) {
-                expandedParents.add(selectedPersonId);
-                expandedDescendants.add(selectedPersonId);
-            }
-            renderFamilyTree();
-            showSelectedPerson();
-            renderPeopleList();
+    familyData.persons[0]?.id || null;
+
+		treeRootPersonId = selectedPersonId;
+		initialTreeRootId = selectedPersonId;
+
+		// Wyczyść wszystkie rozwinięte gałęzie
+		expandedParents.clear();
+		expandedSiblings.clear();
+		expandedDescendants.clear();
+		expandedSpouses.clear();
+
+		// Rozwiń gałęzie początkowe
+		if (selectedPersonId) {
+			expandedParents.add(selectedPersonId);
+			expandedDescendants.add(selectedPersonId);
+		}
+
+// Odśwież widok drzewa
+renderFamilyTree();
+showSelectedPerson();
+renderPeopleList();
+			
             await renderDocuments();
             await renderPlaces();
             await renderPhotoArchive();
@@ -590,6 +665,11 @@ firefoxSaveDatabaseBtn.addEventListener(
 	// ZAPISYWANIE FAMILY.JSON
 	// =====================================
 	async function saveFamilyJSON() {
+		if (databaseMode === "drive") {
+			throw new Error(
+				"Baza Google Drive jest dostępna tylko do odczytu."
+			);
+		}
 		if (firefoxDatabaseMode) {
 			downloadFamilyJSON();
 			return;
@@ -4605,8 +4685,11 @@ function renderPeopleList() {
         treeButton.addEventListener("click", () => {
             treeRootPersonId = person.id;
             selectedPersonId = person.id;
+			
             expandedParents.clear();
             expandedSiblings.clear();
+			expandedSpouses.clear();
+			expandedDescendants.clear();
             expandedParents.add(person.id);
             document.getElementById("treeView").value =
                 "ancestors";
@@ -5508,24 +5591,28 @@ requestAnimationFrame(() => {
 // WIDOCZNE OSOBY W DRZEWIE
 // =====================================
 function getVisibleTreePersons(rootId) {
-
     const visible = new Set();
+    const visited = new Set();
+
     function visit(personId, generation) {
-        if (!personId ||
-            generation >= TREE_GENERATIONS ||
-            visible.has(personId)) {
+        if (!personId || generation >= TREE_GENERATIONS) {
             return;
         }
         const person = getPerson(personId);
         if (!person) return;
         visible.add(personId);
-        // Rozwinięte rodzeństwo
+        if (visited.has(personId)) return;
+        visited.add(personId);
         if (expandedSiblings.has(personId)) {
             getSiblings(personId).forEach(sibling => {
-                visible.add(sibling.id);
+                visit(sibling.id, generation);
             });
         }
-        // Rozwinięci rodzice
+        if (expandedSpouses.has(personId)) {
+            getSpouses(personId).forEach(spouse => {
+                visit(spouse.id, generation);
+            });
+        }
         if (expandedParents.has(personId)) {
             visit(person.fatherId, generation + 1);
             visit(person.motherId, generation + 1);
@@ -5544,171 +5631,147 @@ function refreshPersonViews() {
     showSelectedPerson();
 }
 // =====================================
-// DYNAMICZNY UKŁAD DRZEWA
+// DYNAMICZNY UKŁAD DRZEWA RODZINNEGO
 // =====================================
 function calculateTreeLayout(rootId) {
-
     const positions = new Map();
     const edges = [];
-    const visible = getVisibleTreePersons(rootId);
-	const spouseLinks = [];
-    const CARD_STEP =
-        TREE_CARD_WIDTH + TREE_COLUMN_GAP;
-    const ROW_STEP =
-        TREE_CARD_HEIGHT + TREE_ROW_GAP;
-    const bottomY =
-        TREE_START_Y +
-        (TREE_GENERATIONS - 1) * ROW_STEP;
-    // Każdy poziom przechowuje osoby
+    const CARD_W = TREE_CARD_WIDTH;
+    const CARD_H = TREE_CARD_HEIGHT;
+    const GAP_X = 75;
+    const GAP_Y = 110;
+    const STEP_Y = CARD_H + GAP_Y;
+    const START_X = 80;
+    const START_Y = 80;
+    const visible = new Set();
+    const queue = [{ id: rootId, level: 0 }];
     const levels = new Map();
-    function addToLevel(personId, generation) {
-        if (!personId || !visible.has(personId)) {
-            return;
+    function addPerson(id, level) {
+        if (!id || !getPerson(id)) return;
+        if (visible.has(id)) return;
+        if (Math.abs(level) >= TREE_GENERATIONS) return;
+        visible.add(id);
+        levels.set(id, level);
+        queue.push({ id, level });
+    }
+    visible.add(rootId);
+    levels.set(rootId, 0);
+    // Ustalenie wszystkich widocznych osób
+    for (let i = 0; i < queue.length; i++) {
+        const { id, level } = queue[i];
+        const person = getPerson(id);
+        if (!person) continue;
+        if (expandedParents.has(id)) {
+            addPerson(person.fatherId, level - 1);
+            addPerson(person.motherId, level - 1);
         }
-        if (!levels.has(generation)) {
-            levels.set(generation, []);
+        if (expandedSiblings.has(id)) {
+            getSiblings(id).forEach(sibling => {
+                addPerson(sibling.id, level);
+            });
         }
-        const level = levels.get(generation);
-        if (!level.includes(personId)) {
-            level.push(personId);
+        if (expandedSpouses.has(id)) {
+            getSpouses(id).forEach(spouse => {
+                addPerson(spouse.id, level);
+            });
+        }
+        if (expandedDescendants.has(id)) {
+            getChildren(id).forEach(child => {
+                addPerson(child.id, level + 1);
+            });
         }
     }
-    const visited = new Set();
-    function collect(personId, generation) {
-        if (!personId ||
-            generation >= TREE_GENERATIONS ||
-            visited.has(personId)) {
-            return;
+    // Grupowanie według pokoleń
+    const generations = new Map();
+    visible.forEach(id => {
+        const level = levels.get(id);
+        if (!generations.has(level)) {
+            generations.set(level, []);
         }
-        const person = getPerson(personId);
+        generations.get(level).push(id);
+    });
+    // Utrzymanie małżonków obok siebie
+    generations.forEach(ids => {
+        ids.sort((a, b) => {
+            const pa = getPerson(a);
+            const pb = getPerson(b);
+            const aSpouse = getSpouses(a)
+                .some(p => visible.has(p.id));
+            const bSpouse = getSpouses(b)
+                .some(p => visible.has(p.id));
+            if (aSpouse !== bSpouse) {
+                return aSpouse ? -1 : 1;
+            }
+            return getFullName(pa).localeCompare(
+                getFullName(pb),
+                "pl"
+            );
+        });
+    });
+    const sortedLevels = [...generations.keys()]
+        .sort((a, b) => a - b);
+    const minLevel = Math.min(...sortedLevels);
+    // Rozmieszczanie kart
+    sortedLevels.forEach(level => {
+        const ids = generations.get(level);
+        const totalWidth =
+            ids.length * CARD_W +
+            Math.max(0, ids.length - 1) * GAP_X;
+        let x = START_X;
+        ids.forEach(id => {
+            positions.set(id, {
+                x,
+                y: START_Y +
+                   (level - minLevel) * STEP_Y,
+                generation: level - minLevel
+            });
+            x += CARD_W + GAP_X;
+        });
+    });
+    // Połączenia rodziców i dzieci
+    visible.forEach(id => {
+        const person = getPerson(id);
         if (!person) return;
-        visited.add(personId);
-        addToLevel(personId, generation);
-        // Rodzeństwo na tym samym poziomie
-        if (expandedSiblings.has(personId)) {
-            const siblings = getSiblings(personId);
-            siblings.forEach(sibling => {
-                addToLevel(sibling.id, generation);
+        if (
+            person.fatherId &&
+            visible.has(person.fatherId)
+        ) {
+            edges.push({
+                childId: id,
+                parentId: person.fatherId,
+                role: "father"
             });
         }
-        // Rodzice na poziomie wyżej
-        if (expandedParents.has(personId)) {
-            if (person.fatherId) {
-                addToLevel(
-                    person.fatherId,
-                    generation + 1
-                );
-                edges.push({
-                    childId: personId,
-                    parentId: person.fatherId,
-                    role: "father"
-                });
-                collect(
-                    person.fatherId,
-                    generation + 1
-                );
-            }
-            if (person.motherId) {
-                addToLevel(
-                    person.motherId,
-                    generation + 1
-                );
-                edges.push({
-                    childId: personId,
-                    parentId: person.motherId,
-                    role: "mother"
-                });
-                collect(
-                    person.motherId,
-                    generation + 1
-                );
-            }
+        if (
+            person.motherId &&
+            visible.has(person.motherId)
+        ) {
+            edges.push({
+                childId: id,
+                parentId: person.motherId,
+                role: "mother"
+            });
         }
-    }
-    collect(rootId, 0);
-
-    // =====================================
-    // ROZMIESZCZANIE POKOLEŃ
-    // =====================================
-
-    levels.forEach((persons, generation) => {
-       
-        const startX =
-            TREE_START_X;
-        persons.forEach((personId, index) => {
-            const x =
-                startX + index * CARD_STEP;
-            const y =
-                bottomY - generation * ROW_STEP;
-            positions.set(personId, {
-                x: x,
-                y: y,
-                generation: generation
+    });
+    // Połączenia małżonków
+    const spouseEdges = new Set();
+    visible.forEach(id => {
+        getSpouses(id).forEach(spouse => {
+            if (!visible.has(spouse.id)) return;
+            const key = [id, spouse.id]
+                .sort()
+                .join("|");
+            if (spouseEdges.has(key)) return;
+            spouseEdges.add(key);
+            edges.push({
+                childId: id,
+                parentId: spouse.id,
+                role: "spouse"
             });
         });
     });
-
-    // =====================================
-    // WYRÓWNANIE POZIOMÓW DO ŚRODKA
-    // =====================================
-
-    const levelWidths = [];
-    levels.forEach(persons => {
-        levelWidths.push(
-            persons.length * TREE_CARD_WIDTH +
-            Math.max(0, persons.length - 1) *
-            TREE_COLUMN_GAP
-        );
-    });
-    const maxWidth = Math.max(0, ...levelWidths);
-    levels.forEach((persons, generation) => {
-        const levelWidth =
-            persons.length * TREE_CARD_WIDTH +
-            Math.max(0, persons.length - 1) *
-            TREE_COLUMN_GAP;
-        const offset =
-            (maxWidth - levelWidth) / 2;
-        persons.forEach(personId => {
-            const position = positions.get(personId);
-            if (position) {
-                position.x += offset;
-            }
-        });
-    });
-	// =====================================
-// POZYCJONOWANIE MAŁŻONKÓW
-// =====================================
-const spouseGap = 35;
-const occupied = new Set(positions.keys());
-const originalPositions = [...positions.entries()];
-originalPositions.forEach(([personId, position]) => {
-    if (!expandedSpouses.has(personId)) return;
-    const spouses = getSpouses(personId);
-    spouses.forEach((spouse, index) => {
-        if (occupied.has(spouse.id)) return;
-        const spouseX =
-            position.x +
-            (index + 1) *
-            (TREE_CARD_WIDTH + spouseGap);
-        positions.set(spouse.id, {
-            x: spouseX,
-            y: position.y,
-            generation: position.generation
-        });
-        occupied.add(spouse.id);
-        spouseLinks.push({
-            childId: personId,
-            parentId: spouse.id,
-            role: "spouse"
-        });
-    });
-});
-	return {
-		positions,
-		edges: [...edges, ...spouseLinks]
-	};
+    return { positions, edges };
 }
-
 // =====================================
 // UKŁAD POTOMKÓW
 // =====================================
@@ -6075,11 +6138,11 @@ function renderFamilyTree() {
 	);
 	const width = Math.max(
 		400,
-		maxX + TREE_CARD_WIDTH + TREE_START_X
+		maxX + TREE_CARD_WIDTH + 150
 	);
 	const height = Math.max(
 		400,
-		maxY + TREE_CARD_HEIGHT + TREE_START_Y
+		maxY + TREE_CARD_HEIGHT + 150
 	);
     canvas.style.width = width + "px";
     canvas.style.height = height + "px";
@@ -6100,25 +6163,16 @@ function renderFamilyTree() {
         const card = document.createElement("div");
         card.className = "tree-person";
 		card.dataset.personId = personId;
-		
 		const relationshipButton =
 			document.createElement("button");
-
 		relationshipButton.type = "button";
-
 		relationshipButton.className = "tree-relationship-btn";
-
 		relationshipButton.textContent = "⋯";
-
 		relationshipButton.title = "Dodaj powiązanie rodzinne";
-
 		relationshipButton.addEventListener("click", event => {
-
 			event.stopPropagation();
-
 			openRelationshipModal(personId);
 		});
-
 		card.appendChild(relationshipButton);
 // =====================================
 // PRZYCISK POKAZYWANIA MAŁŻONKA
@@ -6216,6 +6270,36 @@ if (
 				});
 		}
 		// =====================================
+		// DZIECI W WIDOKU PRZODKÓW
+		// =====================================
+		if (view === "ancestors") {
+			const children = getChildren(personId);
+			if (children.length > 0) {
+				const childrenButton =
+					document.createElement("button");
+				childrenButton.type = "button";
+				childrenButton.className =
+					"tree-expand-btn tree-expand-descendants";
+				childrenButton.textContent =
+					expandedDescendants.has(personId)
+						? "−"
+						: "+";
+				childrenButton.title =
+					"Pokaż / ukryj dzieci";
+				childrenButton.addEventListener(
+					"click",
+					event => {
+						event.stopPropagation();
+						toggleTreeBranch(
+							personId,
+							"descendants"
+						);
+					}
+				);
+				card.appendChild(childrenButton);
+			}
+		}
+// =====================================
 // STRZAŁKI ROZWIJANIA DRZEWA
 // =====================================
 		if (view === "ancestors") {
@@ -6263,47 +6347,35 @@ if (
 // =====================================
 
 if (view === "descendants") {
-
     const children = getChildren(personId);
-
     if (children.length > 0) {
-
         const descendantsButton =
             document.createElement("button");
-
         descendantsButton.type = "button";
-
         descendantsButton.className =
             "tree-expand-btn tree-expand-descendants";
-
         descendantsButton.textContent =
             expandedDescendants.has(personId)
                 ? "−"
                 : "+";
-
         descendantsButton.title =
             "Pokaż / ukryj potomków";
-
         descendantsButton.addEventListener(
             "click",
             event => {
-
                 event.stopPropagation();
-
                 toggleTreeBranch(
                     personId,
                     "descendants"
                 );
             }
         );
-
         card.appendChild(descendantsButton);
     }
 }
 		// =====================================
 		// WYBÓR OSOBY BEZ PRZEBUDOWY DRZEWA
 		// =====================================
-
 		card.addEventListener("click", () => {
 			// Zapamiętaj wybraną osobę
 			selectedPersonId = personId;
@@ -6322,9 +6394,11 @@ if (view === "descendants") {
     if (event.target.closest("button")) return;
 		treeRootPersonId = personId;
 		selectedPersonId = personId;
+		
 		expandedParents.clear();
 		expandedSiblings.clear();
 		expandedDescendants.clear();
+		expandedSpouses.clear();
 		expandedParents.add(personId);
 		expandedDescendants.add(personId);
 		renderFamilyTree();
@@ -6335,6 +6409,7 @@ if (view === "descendants") {
 });
         treePersons.appendChild(card);
     });
+	
     // =====================================
     // LINIE RODZIC - DZIECKO
     // =====================================
@@ -6348,21 +6423,26 @@ edges.forEach(edge => {
         SVG_NS,
         "path"
     );
-    const x1 = child.x + TREE_CARD_WIDTH;
-    const y1 = child.y + TREE_CARD_HEIGHT / 2;
-    const x2 = parent.x;
-    const y2 = parent.y + TREE_CARD_HEIGHT / 2;
-    path.setAttribute(
-        "d",
-        `M ${x1} ${y1} L ${x2} ${y2}`
-    );
-    path.setAttribute(
-        "class",
-        "tree-line spouse"
-    );
-    treeConnections.appendChild(path);
-    return;
-}
+    const childIsLeft = child.x <= parent.x;
+	const x1 = childIsLeft
+		? child.x + TREE_CARD_WIDTH
+		: child.x;
+	const x2 = childIsLeft
+		? parent.x
+		: parent.x + TREE_CARD_WIDTH;
+	const y1 = child.y + TREE_CARD_HEIGHT / 2;
+	const y2 = parent.y + TREE_CARD_HEIGHT / 2;
+		path.setAttribute(
+			"d",
+			`M ${x1} ${y1} L ${x2} ${y2}`
+		);
+		path.setAttribute(
+			"class",
+			"tree-line spouse"
+		);
+		treeConnections.appendChild(path);
+		return;
+	}
     let d;
     if (view === "family" || view === "descendants") {
         // Połączenia pionowe
@@ -6385,14 +6465,18 @@ edges.forEach(edge => {
             `L ${endX} ${endY}`
         ].join(" ");
 		} else {
-			// Pionowe połączenia przodków
-			const startX =
-				child.x + TREE_CARD_WIDTH / 2;
-			const startY = child.y;
-			const endX =
-				parent.x + TREE_CARD_WIDTH / 2;
-			const endY =
-				parent.y + TREE_CARD_HEIGHT;
+		// Połączenia rodziców i dzieci
+		const childIsBelow = child.y > parent.y;
+		const startX =
+			child.x + TREE_CARD_WIDTH / 2;
+		const startY = childIsBelow
+			? child.y
+			: child.y + TREE_CARD_HEIGHT;
+		const endX =
+			parent.x + TREE_CARD_WIDTH / 2;
+		const endY = childIsBelow
+			? parent.y + TREE_CARD_HEIGHT
+			: parent.y;
 			const middleY =
 				(startY + endY) / 2;
 			d = [
@@ -6425,6 +6509,7 @@ edges.forEach(edge => {
                 position => position.generation + 1
             )
         );
+		updateDatabasePermissions();
 }
 // =====================================
 // SZCZEGÓŁY WYBRANEJ OSOBY
@@ -6758,58 +6843,6 @@ async function saveChatDatabase() {
     }
 }
 
-// =====================================
-// WYSYŁANIE WIADOMOŚCI
-// =====================================
-
-chatFormElement.addEventListener("submit", async event => {
-    event.preventDefault();
-    if (!chatData) {
-        alert("Najpierw otwórz bazę czatu.");
-        return;
-    }
-    const text = chatMessageInputElement.value.trim();
-    if (!text) return;
-    const senderId = chatCurrentUserElement.value;
-    if (!chatData.users.some(user => user.id === senderId)) {
-        alert("Wybierz użytkownika.");
-        return;
-    }
-    const message = {
-        id: "MSG_" + crypto.randomUUID(),
-        conversationId: "GENERAL",
-        senderId: senderId,
-        text: text,
-        createdAt: new Date().toISOString()
-    };
-    chatSendButton.disabled = true;
-    chatData.messages.push(message);
-    try {
-        await saveChatDatabase();
-        chatMessageInputElement.value = "";
-        renderChatMessages();
-        chatStatusElement.textContent =
-            "Wiadomość została zapisana.";
-
-    } catch (error) {
-        chatData.messages.pop();
-        alert(
-            "Nie udało się zapisać wiadomości: " +
-            error.message
-        );
-    } finally {
-        chatSendButton.disabled = false;
-    }
-});
-
-
-// =====================================
-// ZMIANA AKTYWNEGO UŻYTKOWNIKA
-// =====================================
-
-chatCurrentUserElement.addEventListener("change", () => {
-    renderChatMessages();
-});
 // =====================================
 // AUTOMATYCZNE DOPASOWANIE DRZEWA
 // =====================================
@@ -8219,7 +8252,24 @@ document.addEventListener("keydown", event => {
     }
 
 });
-
+function updateDatabasePermissions() {
+    const readOnly = databaseMode === "drive";
+    const selectors = [
+        "#editPerson",
+        "#addPersonFromList",
+        "#addDocumentBtn",
+        "#addArchivePhotoBtn",
+        "#addPlaceBtn",
+        "#addNoteBtn",
+        ".tree-relationship-btn"
+    ];
+    selectors.forEach(selector => {
+        document.querySelectorAll(selector)
+            .forEach(element => {
+                element.hidden = readOnly;
+            });
+    });
+}
 // =====================================
 // INICJALIZACJA
 // =====================================

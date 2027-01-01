@@ -30,6 +30,17 @@
         </div>
 
         <div class="topbar-right">
+		<select id="databaseSource" aria-label="Źródło bazy">
+			<option value="local">💻 Lokalnie</option>
+			<option value="drive">☁ Google Drive</option>
+		</select>
+		<button
+			type="button"
+			id="openDriveBtn"
+			hidden
+		>
+			☁ Połącz z Google Drive
+		</button>
 		<button type="button" id="openDatabaseBtn">
 			📂 Otwórz bazę
 		</button>
@@ -917,62 +928,56 @@
 ===================================== -->
 
 <section id="chat" class="page-section">
-
     <div class="section-toolbar">
         <h2>💬 Czat rodzinny</h2>
     </div>
-
     <div class="chat-container">
-
         <div class="chat-header">
-
+		<div class="firebase-chat-auth">
+			<span id="firebaseUserStatus">
+				Niezalogowany
+			</span>
+			<button
+				type="button"
+				id="firebaseLoginBtn">
+				Zaloguj przez Google
+			</button>
+			<button
+				type="button"
+				id="firebaseLogoutBtn"
+				hidden>
+				Wyloguj
+			</button>
+		</div>
             <div>
                 <h3>Rodzina Turoń</h3>
                 <small>Lokalny czat testowy</small>
             </div>
-
-            <div class="chat-user-selector">
-
+            <div class="chat-user-selector" hidden>
                 <label for="chatCurrentUser">
                     Piszesz jako:
                 </label>
-
                 <select id="chatCurrentUser"></select>
-
-            </div>
-
+                        </div>
         </div>
-
-        <div id="chatMessages"
-             class="chat-messages">
-        </div>
-
-        <form id="chatForm"
-              class="chat-input-area">
-
+        <!-- WIADOMOŚCI CZATU -->
+        <div id="chatMessages" class="chat-messages"></div>
+        <!-- FORMULARZ WYSYŁANIA WIADOMOŚCI -->
+        <form id="chatForm">
             <textarea
                 id="chatMessageInput"
                 placeholder="Napisz wiadomość..."
                 rows="2"
-                maxlength="2000"
-                required></textarea>
-
-            <button type="submit"
-                    id="chatSendButton">
-                Wyślij ➤
+            ></textarea>
+            <button type="submit" id="chatSendButton">
+                Wyślij
             </button>
-
         </form>
-
-        <div id="chatStatus"
-             class="chat-status">
-            Otwórz bazę genealogiczną.
-        </div>
-
+        <!-- STATUS CZATU -->
+        <div id="chatStatus"></div>
     </div>
-
 </section>
-        </main>
+</main>
     </div>
 	<!-- ===================================== -->
 	<!-- FORMULARZ OSOBY                       -->
@@ -1649,6 +1654,16 @@
         </form>
     </div>
 </div>
+<script
+    src="https://accounts.google.com/gsi/client"
+    async
+    defer>
+</script>
+<script src="drive.js"></script>
     <script src="app.js"></script>
+	<script
+    type="module"
+    src="firebase-chat.js">
+</script>
 </body>
 </html>
